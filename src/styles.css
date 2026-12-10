@@ -150,6 +150,12 @@
   --color-input: var(--input);
 }
 
+.aged-paper {
+	background:
+		url("./assets/notebook/field-paper.webp") center / 100% 100% no-repeat;
+	filter: drop-shadow(1px 4px 3px #1c170c4d);
+}
+
 body {
   display: flex;
   min-height: 100svh;

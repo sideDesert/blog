@@ -130,29 +130,21 @@
 	margin: auto;
 	width: min(30rem, calc(100vw - 2rem));
 	max-height: 90svh;
-	padding: clamp(0.75rem, 2vw, 1.25rem);
+	padding: 0.6rem;
 	border: 0;
-	color: #423322;
-	background: var(--postcard-paper);
-	background-image: linear-gradient(
-		157deg,
-		#fff7dc55,
-		transparent 25%,
-		#8a61391c 87%,
-		#84603b45
-	);
+	color: #40372b;
+	background: transparent;
 	pointer-events: auto;
-	box-shadow:
-		inset 0 0 7px #85664170,
-		0 10px 40px #140c0480;
+}
+.postcard-sheet {
+	padding: clamp(1.75rem, 6vw, 2.8rem);
 }
 .walk-dialog::backdrop {
 	background-color: rgb(18 13 8 / 0.55);
 }
 .postcard-print {
-	border: 1px solid #ae96705c;
 	transform: rotate(-0.45deg);
-	background: #f1e7d1;
+	mix-blend-mode: multiply;
 	color: #53412d;
 }
 .postcard-print img {
@@ -166,7 +158,7 @@
 }
 .postcard-print figcaption {
 	padding: 0.12em 0.6em 0.23em;
-	font-size: clamp(1.35rem, 4vw, 1.85rem);
+	font-size: clamp(1rem, 3.5vw, 1.3rem);
 }
 .walk-dialog h2 {
 	font-size: 1.5rem;

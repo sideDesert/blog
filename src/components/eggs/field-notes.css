@@ -49,9 +49,6 @@
 	padding: clamp(2.5rem, 8vw, 3.85rem) clamp(2rem, 9vw, 3.9rem) 4.4rem;
 	font-size: 1.5rem;
 	line-height: 1.1;
-	background:
-		url("../../assets/notebook/field-paper.webp") center / 100% 100% no-repeat;
-	filter: drop-shadow(1px 4px 3px #1c170c4d);
 }
 .field-note-paper button:focus-visible,
 .field-note-paper a:focus-visible {

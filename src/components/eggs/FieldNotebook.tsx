@@ -143,7 +143,7 @@ export function FieldNotebook({
 				aria-label="Field notebook"
 				className="field-notebook-dialog"
 			>
-				<div className="field-note-paper">
+				<div className="aged-paper field-note-paper">
 					<form method="dialog">
 						<button
 							type="submit"
