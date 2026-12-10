@@ -1,12 +1,13 @@
-import { scenes } from "#/components/ascii-art/workshop/scenes";
-import { pageHead } from "#/lib/pageHead";
 import { createFileRoute } from "@tanstack/react-router";
+import { Mail } from "lucide-react";
+import { scenes } from "#/components/ascii-art/workshop/scenes";
 import { WorkshopScene } from "#/components/ascii-art/workshop/WorkshopScene";
+import { DesertAudio } from "#/components/audio/DesertAudio";
 import { GitHubLogo, LinkedInLogo, XLogo } from "#/components/SocialIcons";
-import { DesertPageIntro } from "#/components/ui/DesertPageIntro";
 import { desertMain } from "#/components/ui/desert-layout";
+import { pageHead } from "#/lib/pageHead";
 
-const socialLinks = [
+const contactLinks = [
 	{
 		label: "GitHub",
 		href: "https://github.com/sideDesert",
@@ -22,6 +23,11 @@ const socialLinks = [
 		href: "https://x.com/siddarthsaha1",
 		logo: XLogo,
 	},
+	{
+		label: "siddarthsahadev@gmail.com",
+		href: "mailto:siddarthsahadev@gmail.com",
+		logo: Mail,
+	},
 ];
 
 export const Route = createFileRoute("/about")({
@@ -36,62 +42,59 @@ export const Route = createFileRoute("/about")({
 
 function About() {
 	return (
-		<main className={`${desertMain} about-page`}>
-			<DesertPageIntro
-				title="About"
-				description="My name is Siddarth. I'm a software engineer at ServiceNow and a graduate of IIT Hyderabad, where I studied Civil Engineering."
-				landscape={<WorkshopScene scene={scenes.about.public} />}
-			>
-				<div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
-					{socialLinks.map(({ label, href, logo: Logo }) => (
-						<a
-							key={label}
-							href={href}
-							target="_blank"
-							rel="noreferrer"
-							aria-label={label}
-							className="group inline-flex items-center gap-1.5 hover:text-muted-foreground [&_svg]:size-4"
-						>
-							<Logo />
-							<span className="underline-offset-4 group-hover:underline group-focus-visible:underline">
-								{label}
-							</span>
-							<span aria-hidden="true">↗</span>
-						</a>
-					))}
+		<main className={desertMain}>
+			<header className="grid items-center gap-4 pt-6 md:grid-cols-[1.1fr_1fr] md:gap-[5%] md:py-9">
+				<div>
+					<h1 className="text-[clamp(2rem,3vw,2.75rem)] leading-tight font-semibold tracking-tight">
+						Siddarth Saha
+					</h1>
+					<p className="mt-4 max-w-[48ch] text-base leading-relaxed md:text-xl">
+						I’m a software engineer at ServiceNow. I studied Civil Engineering
+						at IIT Hyderabad.
+					</p>
+					<div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+						{contactLinks.map(({ label, href, logo: Logo }) => (
+							<a
+								key={label}
+								href={href}
+								target={href.startsWith("mailto:") ? undefined : "_blank"}
+								rel="noreferrer"
+								aria-label={label}
+								className="group inline-flex items-center gap-1.5 hover:text-muted-foreground [&_svg]:size-4"
+							>
+								<Logo />
+								<span className="underline-offset-4 group-hover:underline group-focus-visible:underline">
+									{label}
+								</span>
+							</a>
+						))}
+					</div>
 				</div>
-			</DesertPageIntro>
-
-			<div
-				className="about-copy grid content-start gap-6 py-5 text-[0.925rem] leading-relaxed min-[56rem]:grid-cols-3 min-[64rem]:gap-8"
-				aria-label="About Siddarth"
-				role="region"
-				tabIndex={0}
-			>
-				<section className="max-w-[60ch]">
-					<h2 className="mb-2 text-base font-semibold">How I got here</h2>
-					<p>
-						Somewhere along the way, I fell in love with computer science and
-						have been trying to understand the machine ever since. I'm
-						fascinated by the layers of abstraction that make modern computing
-						possible.
-					</p>
-				</section>
-				<section className="max-w-[60ch]">
-					<h2 className="mb-2 text-base font-semibold">What I’m learning</h2>
-					<p>
-						Outside work, I've been studying operating systems, implementing
-						database internals, and exploring distributed systems. I love
-						building things from scratch and questioning abstractions.
-					</p>
-				</section>
-				<section className="max-w-[60ch]">
+				<div className="relative">
+					<div className="h-32 w-full overflow-hidden md:h-auto md:aspect-[2.15] md:mask-l-from-85% [&>.workshop-scene]:h-full">
+						<WorkshopScene scene={scenes.about.public} />
+					</div>
+					<div className="absolute top-0 right-0">
+						<DesertAudio />
+					</div>
+				</div>
+			</header>
+			<div className="[&>section]:grid [&>section]:gap-1 [&>section]:border-t [&>section]:border-border [&>section]:py-5 md:[&>section]:grid-cols-[24%_minmax(0,66ch)] md:[&>section]:gap-[3%] [&_p]:leading-relaxed md:[&_p]:text-base">
+				<section>
 					<h2 className="mb-2 text-base font-semibold">What I work on</h2>
 					<p>
 						At ServiceNow, my recent work has involved AI agent harnesses,
 						virtual machines, sandboxed execution, and network isolation. I'm
 						interested in systems engineering and working with people who care
 						about building software.
+					</p>
+				</section>
+				<section>
+					<h2 className="mb-2 text-base font-semibold">What I’m learning</h2>
+					<p>
+						Outside work, I've been studying operating systems, implementing
+						database internals, and exploring distributed systems. I love
+						building things from scratch and questioning abstractions.
 					</p>
 				</section>
 			</div>

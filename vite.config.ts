@@ -21,7 +21,7 @@ const config = defineConfig({
     nitro(),
     tailwindcss(),
     tanstackStart({
-      pages: [{ path: base }],
+      pages: [{ path: base }, { path: `${base}workshop` }],
       prerender: {
         enabled: Boolean(pagesBase),
         autoStaticPathsDiscovery: false,

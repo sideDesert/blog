@@ -1,11 +1,10 @@
-import { scenes } from "#/components/ascii-art/workshop/scenes";
-import { pageHead } from "#/lib/pageHead";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { WorkshopScene } from "#/components/ascii-art/workshop/WorkshopScene";
-import { DesertPageIntro } from "#/components/ui/DesertPageIntro";
-import { PostCover } from "#/components/ui/PostCover";
-import { desertMain } from "#/components/ui/desert-layout";
 import { posts } from "virtual:posts";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { scenes } from "#/components/ascii-art/workshop/scenes";
+import { DesertMasthead } from "#/components/ui/DesertMasthead";
+import { desertMain } from "#/components/ui/desert-layout";
+import { PostCover } from "#/components/ui/PostCover";
+import { pageHead } from "#/lib/pageHead";
 
 export const Route = createFileRoute("/posts/")({
 	component: Posts,
@@ -19,41 +18,68 @@ export const Route = createFileRoute("/posts/")({
 });
 
 function Posts() {
-	const posts = Route.useLoaderData();
+	const [featured, ...more] = Route.useLoaderData();
 	return (
 		<main className={desertMain}>
-			<DesertPageIntro
+			<DesertMasthead
 				title="Blog"
 				description="Notes on databases, systems, and what I’m learning."
-				landscape={<WorkshopScene scene={scenes.blog.public} />}
+				scene={scenes.blog.public}
 			/>
-			{posts.length === 0 ? (
-				<p className="mt-6 text-muted-foreground">Writing in progress.</p>
+			{featured ? (
+				<Link
+					to="/posts/$slug"
+					params={{ slug: featured.slug }}
+					aria-label={`Read ${featured.title}`}
+					className="group grid items-center gap-6 py-8 md:grid-cols-[1.08fr_1fr] md:gap-[5%] md:py-[clamp(3rem,6vw,6rem)]"
+				>
+					<div>
+						<h2 className="text-[clamp(1.875rem,3.25vw,3rem)] leading-[1.1] font-semibold tracking-tight md:text-balance">
+							{featured.title}
+						</h2>
+						{featured.summary && (
+							<p className="mt-4 max-w-[38ch] leading-relaxed text-muted-foreground md:text-lg">
+								{featured.summary}
+							</p>
+						)}
+						<span className="mt-5 inline-block underline underline-offset-4 group-hover:decoration-2">
+							Read the essay <span aria-hidden="true">→</span>
+						</span>
+					</div>
+					<PostCover
+						cover={featured.cover}
+						coverLight={featured.coverLight}
+						className="aspect-2/1 w-full object-cover"
+					/>
+				</Link>
 			) : (
-				<ul className="grid w-full max-w-[44rem] auto-rows-fr gap-4 py-4 sm:grid-cols-2">
-					{posts.map((post) => (
+				<p className="py-8 text-muted-foreground">Writing in progress.</p>
+			)}
+			{more.length > 0 && (
+				<ul className="divide-y divide-border border-t border-border">
+					{more.map((post) => (
 						<li key={post.slug}>
 							<Link
-								className="group block h-full overflow-hidden border border-border"
 								to="/posts/$slug"
 								params={{ slug: post.slug }}
+								className="group grid items-center gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_8rem]"
 							>
-								<PostCover
-									cover={post.cover}
-									coverLight={post.coverLight}
-									className="aspect-2/1 w-full border-b border-border object-cover"
-									loading="lazy"
-								/>
-								<div className="px-4 py-3">
-									<h2 className="text-lg font-semibold group-hover:underline">
+								<div>
+									<h2 className="text-xl font-semibold group-hover:underline">
 										{post.title}
 									</h2>
 									{post.summary && (
-										<p className="mt-2 text-sm text-muted-foreground">
+										<p className="mt-2 max-w-[60ch] text-muted-foreground">
 											{post.summary}
 										</p>
 									)}
 								</div>
+								<PostCover
+									cover={post.cover}
+									coverLight={post.coverLight}
+									className="aspect-2/1 w-32 object-cover"
+									loading="lazy"
+								/>
 							</Link>
 						</li>
 					))}
