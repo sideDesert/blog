@@ -84,7 +84,7 @@ function LatestPosts() {
     <section className="py-4" aria-labelledby="latest-posts">
       <h2
         id="latest-posts"
-        className="mt-2 mb-4 text-[1.25rem] font-semibold leading-[1.2]"
+        className="type-section mt-2 mb-3"
       >
         Blog
       </h2>

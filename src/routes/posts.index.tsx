@@ -42,15 +42,15 @@ function Posts() {
 					className="group grid items-center gap-6 py-8 md:grid-cols-[1.08fr_1fr] md:gap-[5%] md:py-[clamp(3rem,6vw,6rem)]"
 				>
 					<div>
-						<h2 className="text-[clamp(1.875rem,3.25vw,3rem)] leading-[1.1] font-semibold tracking-tight md:text-balance">
+						<h2 className="type-section md:text-balance">
 							{featured.title}
 						</h2>
 						{featured.summary && (
-							<p className="mt-4 max-w-[38ch] leading-relaxed text-muted-foreground md:text-lg">
+							<p className="mt-2 max-w-[52ch] text-muted-foreground">
 								{featured.summary}
 							</p>
 						)}
-						<span className="mt-5 inline-block underline underline-offset-4 group-hover:decoration-2">
+						<span className="mt-3 inline-block underline underline-offset-4 group-hover:decoration-2">
 							Read the essay <span aria-hidden="true">→</span>
 						</span>
 					</div>
@@ -73,7 +73,7 @@ function Posts() {
 								className="group grid items-center gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_8rem]"
 							>
 								<div>
-									<h2 className="text-xl font-semibold group-hover:underline">
+									<h2 className="type-section group-hover:underline">
 										{post.title}
 									</h2>
 									{post.summary && (

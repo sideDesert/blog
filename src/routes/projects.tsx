@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import {
+	type CSSProperties,
+	type PointerEvent,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import bustubArt from "#/assets/projects/bustub.webp";
 import bustubCard from "#/assets/projects/bustub-card.webp";
 import rabbitholeArt from "#/assets/projects/rabbithole.webp";
@@ -66,86 +72,84 @@ const projects = [
 
 function ProjectDeck() {
 	const catalogue = useRef<HTMLUListElement>(null);
-	const [active, setActive] = useState(0);
-	const gesture = useRef<{
-		id: number;
-		x: number;
-		y: number;
-		scroll: number;
-		index: number;
-	} | null>(null);
+	const [turn, setTurn] = useState(0);
+	const [mobile, setMobile] = useState(false);
+	const count = projects.length;
+	const active = ((turn % count) + count) % count;
+	const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
 	const dragged = useRef(false);
 
+	useEffect(() => {
+		const root = catalogue.current;
+		if (!root) return;
+		const media = window.matchMedia("(width < 48rem)");
+		let previousTime = -Infinity;
+		let distance = 0;
+		let advanced = false;
+
+		function wheel(event: WheelEvent) {
+			if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY))
+				return;
+			event.preventDefault();
+			// Momentum keeps sending wheel events after the fingers leave the trackpad.
+			if (event.timeStamp - previousTime > 180) {
+				distance = 0;
+				advanced = false;
+			}
+			previousTime = event.timeStamp;
+			if (advanced) return;
+			const unit =
+				event.deltaMode === 1
+					? 16
+					: event.deltaMode === 2
+						? window.innerWidth
+						: 1;
+			distance += event.deltaX * unit;
+			if (Math.abs(distance) < 30) return;
+			advanced = true;
+			const direction = Math.sign(distance);
+			setTurn((value) => value + direction);
+		}
+
+		function layout() {
+			setMobile(media.matches);
+			gesture.current = null;
+			dragged.current = false;
+			previousTime = -Infinity;
+			if (media.matches)
+				root?.addEventListener("wheel", wheel, { passive: false });
+			else root?.removeEventListener("wheel", wheel);
+		}
+
+		layout();
+		media.addEventListener("change", layout);
+		return () => {
+			media.removeEventListener("change", layout);
+			root.removeEventListener("wheel", wheel);
+		};
+	}, []);
+
 	function start(event: PointerEvent<HTMLUListElement>) {
-		if (
-			!event.isPrimary ||
-			event.button !== 0 ||
-			!window.matchMedia("(width < 48rem)").matches
-		)
-			return;
+		if (!mobile || !event.isPrimary || event.button !== 0) return;
 		dragged.current = false;
 		gesture.current = {
 			id: event.pointerId,
 			x: event.clientX,
 			y: event.clientY,
-			scroll: event.currentTarget.scrollLeft,
-			index: active,
 		};
 		(event.target as Element).setPointerCapture(event.pointerId);
-	}
-
-	function move(event: PointerEvent<HTMLUListElement>) {
-		const drag = gesture.current;
-		if (!drag || event.pointerId !== drag.id) return;
-		const dx = event.clientX - drag.x;
-		if (!dragged.current) {
-			if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(event.clientY - drag.y))
-				return;
-			dragged.current = true;
-			event.currentTarget.dataset.dragging = "";
-		}
-		event.currentTarget.scrollLeft = drag.scroll - dx;
 	}
 
 	function finish(event: PointerEvent<HTMLUListElement>) {
 		const drag = gesture.current;
 		if (!drag || event.pointerId !== drag.id) return;
 		gesture.current = null;
-		delete event.currentTarget.dataset.dragging;
-		if (!dragged.current) return;
+		if (event.type !== "pointerup") return;
 		const dx = event.clientX - drag.x;
-		const step =
-			event.type === "pointerup" && Math.abs(dx) >= 30 ? -Math.sign(dx) : 0;
-		select(Math.max(0, Math.min(projects.length - 1, drag.index + step)));
-	}
-
-	useEffect(() => {
-		const root = catalogue.current;
-		if (!root) return;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				const current = entries.find((entry) => entry.isIntersecting);
-				if (current)
-					setActive(Array.from(root.children).indexOf(current.target));
-			},
-			{ root, rootMargin: "0px -48% 0px -48%" },
-		);
-		for (const card of root.children) observer.observe(card);
-		return () => observer.disconnect();
-	}, []);
-
-	function select(index: number) {
-		const root = catalogue.current;
-		const item = root?.children[index];
-		if (!root || !item) return;
-		const offset =
-			item.getBoundingClientRect().left - root.getBoundingClientRect().left;
-		root.scrollBy({
-			left: offset - (root.clientWidth - item.clientWidth) / 2,
-			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-				? "instant"
-				: "smooth",
-		});
+		const dy = event.clientY - drag.y;
+		dragged.current = Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy);
+		if (dragged.current && Math.abs(dx) >= 30)
+			setTurn((value) => value - Math.sign(dx));
 	}
 
 	return (
@@ -153,10 +157,16 @@ function ProjectDeck() {
 			<ul
 				ref={catalogue}
 				aria-label="Project catalogue"
-				id="project-catalogue"
+				tabIndex={mobile ? 0 : undefined}
+				aria-keyshortcuts={mobile ? "ArrowLeft ArrowRight" : undefined}
+				onKeyDown={(event) => {
+					if (!mobile || event.target !== event.currentTarget) return;
+					if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+					event.preventDefault();
+					setTurn((value) => value + (event.key === "ArrowRight" ? 1 : -1));
+				}}
 				className="project-catalogue md:grid md:max-h-[32rem] md:flex-1"
 				onPointerDown={start}
-				onPointerMove={move}
 				onPointerUp={finish}
 				onPointerCancel={finish}
 				onDragStart={(event) => {
@@ -174,7 +184,13 @@ function ProjectDeck() {
 					<li
 						key={project.name}
 						className="md:border-t md:border-border md:first:border-t-0"
-						data-position={Math.sign(index - active)}
+						data-position={(index - active + count) % count}
+						inert={mobile && active !== index}
+						style={
+							{
+								"--angle": `${((index - turn) * 360) / count}deg`,
+							} as CSSProperties
+						}
 					>
 						<article className="project-card md:grid md:h-full md:grid-cols-[17%_22%_1fr_auto] md:items-center md:gap-x-[3%] md:py-2">
 							<div
@@ -182,7 +198,9 @@ function ProjectDeck() {
 								data-print-plate=""
 							>
 								{project.artwork ? (
-									<project.artwork />
+									<project.artwork
+										key={mobile && active !== index ? "resting" : "visible"}
+									/>
 								) : (
 									<picture>
 										<source media="(width < 48rem)" srcSet={project.card} />
@@ -196,20 +214,26 @@ function ProjectDeck() {
 									</picture>
 								)}
 							</div>
-							<h2 className="project-title md:text-[clamp(1.25rem,1.65vw,1.5rem)] md:leading-tight md:font-semibold md:tracking-tight">
+							<span
+								aria-hidden="true"
+								className="project-count pointer-events-none absolute top-3 right-4 type-meta text-muted-foreground tabular-nums md:hidden"
+							>
+								{index + 1} / {count}
+							</span>
+							<h2 className="project-title type-section">
 								{project.name}
 							</h2>
 							<div className="project-summary">
-								<p className="project-description md:max-w-[48ch] md:text-base">
+								<p className="project-description md:max-w-[48ch]">
 									{project.description}
 								</p>
-								<p className="project-tech md:mt-1 md:text-sm text-muted-foreground">
+								<p className="project-tech type-meta md:mt-1 text-muted-foreground">
 									{project.technology}
 								</p>
 							</div>
 							{project.source && (
 								<a
-									className="project-source w-fit whitespace-nowrap underline underline-offset-4 md:col-start-4 md:text-sm"
+									className="project-source type-meta w-fit whitespace-nowrap underline underline-offset-4 md:col-start-4"
 									href={project.source}
 									aria-label={`View ${project.name} source`}
 								>
@@ -225,30 +249,9 @@ function ProjectDeck() {
 					</li>
 				))}
 			</ul>
-			<div className="project-controls md:hidden">
-				<button
-					type="button"
-					aria-label="Previous project"
-					aria-controls="project-catalogue"
-					disabled={active === 0}
-					onClick={() => select(active - 1)}
-				>
-					<ArrowLeft size={18} />
-				</button>
-				<span aria-live="polite" aria-atomic="true">
-					<span className="sr-only">{projects[active].name}, project </span>
-					{active + 1} / {projects.length}
-				</span>
-				<button
-					type="button"
-					aria-label="Next project"
-					aria-controls="project-catalogue"
-					disabled={active === projects.length - 1}
-					onClick={() => select(active + 1)}
-				>
-					<ArrowRight size={18} />
-				</button>
-			</div>
+			<p className="sr-only md:hidden" aria-live="polite" aria-atomic="true">
+				{projects[active].name}, project {active + 1} of {count}
+			</p>
 		</div>
 	);
 }

@@ -20,10 +20,10 @@ export function DesertMasthead({
 		<header className="grid grid-cols-[auto_1fr] items-center gap-4 border-b border-border sm:grid-cols-2">
 			<div>
 				<div className="flex items-center gap-2">
-					<h1 className="text-xl font-semibold">{title}</h1>
+					<h1 className="type-page">{title}</h1>
 					<DesertAudio />
 				</div>
-				<p className="mt-1 hidden text-sm text-muted-foreground sm:block">
+				<p className="mt-1 hidden type-meta text-muted-foreground sm:block">
 					{description}
 				</p>
 				{children}

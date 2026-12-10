@@ -107,7 +107,7 @@ function Workshop() {
 	return (
 		<main className={desertMain}>
 			<header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-(--rule) py-5">
-				<h1 className="text-[1.625rem] font-semibold">Desert Workshop</h1>
+				<h1 className="type-page">Desert Workshop</h1>
 				<Link to="/projects" className="underline underline-offset-4">
 					Projects
 				</Link>
@@ -132,7 +132,7 @@ function Workshop() {
 					)}
 				</div>
 				<fieldset className="space-y-2 border-t border-(--rule) pt-3 md:border-t-0 md:border-l md:pl-4 md:pt-0">
-					<legend className="mb-2 font-semibold">Scene layers</legend>
+					<legend className="type-section mb-2">Scene layers</legend>
 					<label className="block border-b border-(--rule) pb-3">
 						<span className="block">Reference scene</span>
 						<select

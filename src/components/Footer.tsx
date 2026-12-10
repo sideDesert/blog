@@ -14,7 +14,7 @@ export default function Footer() {
 		route === "/posts/" ||
 		route === "/about";
 	return (
-		<footer className="relative mx-auto flex w-[min(100rem,calc(100%-2*clamp(1rem,4.35vw,5rem)))] flex-wrap justify-between gap-x-4 gap-y-2 border-t border-[var(--rule)] [padding-block:0.625rem_1rem] text-sm">
+		<footer className="relative mx-auto flex w-[min(100rem,calc(100%-2*clamp(1rem,4.35vw,5rem)))] flex-wrap justify-between gap-x-4 gap-y-2 border-t border-[var(--rule)] [padding-block:0.625rem_1rem] type-meta">
 			<CarriedTumbleweed />
 			{!hasScene && <WalkScenery key={path} page="wayside" location={path} />}
 			<p>Siddarth Saha · Personal site</p>

@@ -15,17 +15,17 @@ export default function Header() {
           to="/"
           className="order-1 flex flex-col no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
         >
-          <span className="text-xl leading-6 font-semibold text-foreground">
+          <span className="type-section text-foreground">
             sideDesert
           </span>
-          <span className="text-sm leading-[18px] text-muted-foreground">
+          <span className="type-meta text-muted-foreground">
             / thoughts in open spaces
           </span>
         </Link>
 
         <nav
           aria-label="Main navigation"
-          className="order-3 mt-2 flex w-full flex-wrap justify-evenly gap-x-2 text-xs leading-7 whitespace-nowrap sm:justify-center sm:gap-x-8 sm:text-sm header-wide:order-2 header-wide:mt-1 header-wide:mr-16 header-wide:ml-auto header-wide:w-auto header-wide:flex-nowrap header-wide:justify-start header-wide:gap-x-[42px]"
+          className="order-3 mt-2 flex w-full flex-wrap justify-evenly gap-x-2 text-xs leading-7 whitespace-nowrap sm:justify-center sm:gap-x-8 header-wide:order-2 header-wide:mt-1 header-wide:mr-16 header-wide:ml-auto header-wide:w-auto header-wide:flex-nowrap header-wide:justify-start header-wide:gap-x-[42px]"
         >
           <Link
             to="/"

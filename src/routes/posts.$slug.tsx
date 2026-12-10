@@ -41,11 +41,11 @@ function Post() {
 					<Button asChild variant="ghost" size="sm" className="-ml-3">
 						<Link to="/posts">← Blog</Link>
 					</Button>
-					<h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
+					<h1 className="mt-3 text-2xl leading-tight font-semibold tracking-tight">
 						{post.title}
 					</h1>
 					{post.summary && (
-						<p className="mt-4 text-muted-foreground">{post.summary}</p>
+						<p className="type-body mt-3 max-w-[66ch] text-muted-foreground">{post.summary}</p>
 					)}
 					<PostCover
 						cover={post.cover}

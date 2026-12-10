@@ -132,6 +132,22 @@
   --radius-xl: 0.875rem;
 }
 
+@utility type-page {
+  @apply text-xl leading-tight font-semibold tracking-tight;
+}
+
+@utility type-section {
+  @apply text-base leading-snug font-semibold;
+}
+
+@utility type-body {
+  @apply text-sm leading-[1.55];
+}
+
+@utility type-meta {
+  @apply text-xs leading-normal;
+}
+
 @theme inline {
   --color-*: initial;
   --color-background: var(--background);

@@ -47,14 +47,14 @@ function About() {
 		<main className={desertMain}>
 			<header className="grid items-center gap-4 pt-6 md:grid-cols-[1.1fr_1fr] md:gap-[5%] md:py-9">
 				<div>
-					<h1 className="text-[clamp(1.375rem,2vw,1.625rem)] leading-tight font-semibold tracking-tight">
+					<h1 className="type-page">
 						Siddarth Saha
 					</h1>
-					<p className="mt-4 max-w-[48ch] text-base leading-relaxed md:text-xl">
+					<p className="mt-3 max-w-[52ch]">
 						I’m a software engineer at ServiceNow. I studied Civil Engineering
 						at IIT Hyderabad.
 					</p>
-					<div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+					<div className="type-meta mt-3 flex flex-wrap gap-x-4 gap-y-1">
 						{contactLinks.map(({ label, href, logo: Logo }) => (
 							<a
 								key={label}
@@ -62,7 +62,7 @@ function About() {
 								target={href.startsWith("mailto:") ? undefined : "_blank"}
 								rel="noreferrer"
 								aria-label={label}
-								className="group inline-flex items-center gap-1.5 hover:text-muted-foreground [&_svg]:size-4"
+								className="group inline-flex min-h-7 items-center gap-1.5 hover:text-muted-foreground [&_svg]:size-3.5"
 							>
 								<Logo />
 								<span className="underline-offset-4 group-hover:underline group-focus-visible:underline">
@@ -83,9 +83,9 @@ function About() {
 					</div>
 				</div>
 			</header>
-			<div className="[&>section]:grid [&>section]:gap-1 [&>section]:border-t [&>section]:border-border [&>section]:py-5 md:[&>section]:grid-cols-[24%_minmax(0,66ch)] md:[&>section]:gap-[3%] [&_p]:leading-relaxed md:[&_p]:text-base">
+			<div className="[&>section]:grid [&>section]:gap-1 [&>section]:border-t [&>section]:border-border [&>section]:py-5 md:[&>section]:grid-cols-[24%_minmax(0,66ch)] md:[&>section]:gap-[3%]">
 				<section>
-					<h2 className="mb-2 text-base font-semibold">What I work on</h2>
+					<h2 className="type-section mb-1 md:mb-0">What I work on</h2>
 					<p>
 						At ServiceNow, my recent work has involved AI agent harnesses,
 						virtual machines, sandboxed execution, and network isolation. I'm
@@ -94,7 +94,7 @@ function About() {
 					</p>
 				</section>
 				<section>
-					<h2 className="mb-2 text-base font-semibold">What I’m learning</h2>
+					<h2 className="type-section mb-1 md:mb-0">What I’m learning</h2>
 					<p>
 						Outside work, I've been studying operating systems, implementing
 						database internals, and exploring distributed systems. I love

@@ -5,4 +5,4 @@ export const desertAside =
 	"min-[56rem]:border-l min-[56rem]:border-[var(--rule)] min-[56rem]:pl-[clamp(1rem,2.25vw,2.5rem)]";
 
 export const desertMain =
-	"mx-auto flex w-[min(100rem,calc(100%-2*clamp(1rem,4.35vw,5rem)))] flex-col text-[0.9375rem] leading-[1.4]";
+	"mx-auto flex w-[min(100rem,calc(100%-2*clamp(1rem,4.35vw,5rem)))] flex-col type-body";

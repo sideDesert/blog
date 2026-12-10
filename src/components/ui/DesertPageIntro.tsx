@@ -29,12 +29,12 @@ export function DesertPageIntro({
 			>
 				<div inert={editing} className={editing ? "invisible" : undefined}>
 					<div className="flex items-start justify-between gap-2">
-						<h1 className="text-[1.625rem] font-semibold leading-[1.2]">
+						<h1 className="type-page">
 							{title}
 						</h1>
 						<DesertAudio />
 					</div>
-					<p className="mt-4 max-w-[42ch] text-[0.925rem] min-[56rem]:mt-5">
+					<p className="mt-3 max-w-[42ch]">
 						{description}
 					</p>
 					{children}
