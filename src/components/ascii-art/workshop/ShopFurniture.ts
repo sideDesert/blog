@@ -5,9 +5,20 @@ type DrawPiece = (ctx: CanvasRenderingContext2D) => void;
 
 function furnitureLayers<Id extends string>(
 	group: string,
-	parts: readonly (readonly [id: Id, label: string, draw: DrawPiece])[],
+	parts: readonly (readonly [
+		id: Id,
+		label: string,
+		draw: DrawPiece,
+		daylight?: DrawPiece,
+	])[],
 ) {
-	return parts.map(([id, label, draw]) => ({ id, label, group, draw }));
+	return parts.map(([id, label, draw, daylight]) => ({
+		id,
+		label,
+		group,
+		draw,
+		daylight,
+	}));
 }
 
 function shelfBoard(y: number): DrawPiece {
@@ -42,17 +53,17 @@ export const shelfFrameLayers = furnitureLayers("Shelf frame", [
 	["shelf-right-upright", "Right shelf upright", shelfUpright(365.7, 345, 2.8)],
 ]);
 
-function drawBenchTop(ctx: CanvasRenderingContext2D) {
+function drawBenchTop(ctx: CanvasRenderingContext2D, daylight = false) {
 	const wood = ctx.createLinearGradient(394, 385, 530, 382);
-	wood.addColorStop(0, woodInk("#625442"));
-	wood.addColorStop(0.4, woodInk(118));
-	wood.addColorStop(0.74, woodInk(125));
-	wood.addColorStop(1, woodInk("#6e5e4c"));
+	wood.addColorStop(0, woodInk(daylight ? 25 : "#625442"));
+	wood.addColorStop(0.4, woodInk(daylight ? 16 : 118));
+	wood.addColorStop(0.74, woodInk(daylight ? 26 : 125));
+	wood.addColorStop(1, woodInk(daylight ? 32 : "#6e5e4c"));
 	fill(ctx, "M394 382.5h134v4.5H394Z", wood);
 	const top = ctx.createLinearGradient(394, 381, 528, 381);
-	top.addColorStop(0, woodInk(106));
-	top.addColorStop(0.58, woodInk(169));
-	top.addColorStop(1, woodInk(121));
+	top.addColorStop(0, woodInk(daylight ? 65 : 106));
+	top.addColorStop(0.58, woodInk(daylight ? 96 : 169));
+	top.addColorStop(1, woodInk(daylight ? 72 : 121));
 	fill(ctx, "M394 382.5l5-3h128l1 3Z", top);
 	fill(ctx, "M394 387h134v1.2H394Z", woodInk("#362d23"));
 	for (const [x, width] of [
@@ -80,7 +91,12 @@ function workbenchLeg(x: number, bottom: number): DrawPiece {
 }
 
 export const workbenchLayers = furnitureLayers("Workbench", [
-	["bench", "Workbench top", drawBenchTop],
+	[
+		"bench",
+		"Workbench top",
+		(ctx) => drawBenchTop(ctx),
+		(ctx) => drawBenchTop(ctx, true),
+	],
 	["bench-left-leg", "Workbench left leg", workbenchLeg(421, 413)],
 	["bench-right-leg", "Workbench right leg", workbenchLeg(522, 411)],
 ]);

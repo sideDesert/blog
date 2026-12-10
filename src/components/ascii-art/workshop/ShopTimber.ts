@@ -85,9 +85,9 @@ const frameLayers = timberLayers("Shop frame", [
 		]),
 		interior,
 		shadedFace(interior, 300, 412, [
-			[0, woodInk(12)],
-			[0.6, woodInk(20)],
-			[1, woodInk(42)],
+			[0, woodInk(158)],
+			[0.6, woodInk(165)],
+			[1, woodInk(170)],
 		]),
 	],
 	[
@@ -114,16 +114,22 @@ const frameLayers = timberLayers("Shop frame", [
 		"shop-west-post",
 		"Shop west post",
 		framePost(330, 307, 406, 3.8, woodInk(113)),
+		undefined,
+		framePost(330, 307, 406, 3.8, woodInk(24)),
 	],
 	[
 		"shop-center-post",
 		"Shop center post",
 		framePost(379.8, 285, 409, 5.8, woodInk(155)),
+		undefined,
+		framePost(379.8, 285, 409, 5.8, woodInk(18)),
 	],
 	[
 		"shop-east-post",
 		"Shop east post",
 		framePost(547, 314, 408, 5, woodInk(138)),
+		undefined,
+		framePost(547, 314, 408, 5, woodInk(24)),
 	],
 ]);
 
@@ -279,9 +285,9 @@ const leanToLayers = timberLayers("Lean-to frame", [
 		]),
 		leanToInterior,
 		shadedFace(leanToInterior, 329, 404, [
-			[0, woodInk(27)],
-			[0.5, woodInk("#81735f88")],
-			[1, woodInk("#a89b8040")],
+			[0, woodInk(155)],
+			[0.5, woodInk(166)],
+			[1, woodInk(172)],
 		]),
 	],
 	[

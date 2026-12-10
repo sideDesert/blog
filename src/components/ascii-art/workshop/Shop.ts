@@ -240,31 +240,40 @@ export function drawToolRack(ctx: CanvasRenderingContext2D) {
 }
 
 export const hangingToolLayers = hangingTools.map(
-	([id, label, x, length, head, width]) => ({
-		id,
-		label,
-		group: "Hanging tools",
-		draw(ctx: CanvasRenderingContext2D) {
+	([id, label, x, length, head, width]) => {
+		function drawTool(ctx: CanvasRenderingContext2D, daylight = false) {
+			const handleWidth = daylight ? width * 1.25 : width;
 			const y = 339;
-			fill(ctx, `M${x - 0.8} ${y - 0.8}h1.6v2h-1.6Z`, metalInk("#62574a"));
-			const handle = ctx.createLinearGradient(0, y, 0, y + length);
-			handle.addColorStop(0, metalInk("#594e42"));
-			handle.addColorStop(0.58, metalInk("#685a4b"));
-			handle.addColorStop(1, metalInk("#796b58"));
 			fill(
 				ctx,
-				`M${x - width / 2} ${y}h${width}l.1 ${length}h-${width + 0.2}Z`,
+				`M${x - 0.8} ${y - 0.8}h1.6v2h-1.6Z`,
+				metalInk(daylight ? 30 : "#62574a"),
+			);
+			const handle = ctx.createLinearGradient(0, y, 0, y + length);
+			handle.addColorStop(0, metalInk(daylight ? 21 : "#594e42"));
+			handle.addColorStop(0.58, metalInk(daylight ? 33 : "#685a4b"));
+			handle.addColorStop(1, metalInk(daylight ? 48 : "#796b58"));
+			fill(
+				ctx,
+				`M${x - handleWidth / 2} ${y}h${handleWidth}l.1 ${length}h-${handleWidth + 0.2}Z`,
 				handle,
 			);
 			ctx.translate(x, y + length);
 			const metal = ctx.createLinearGradient(-2, 0, 2.2, 2.5);
-			metal.addColorStop(0, metalInk("#8d7e69"));
-			metal.addColorStop(0.35, metalInk("#857660"));
-			metal.addColorStop(1, metalInk("#726350"));
+			metal.addColorStop(0, metalInk(daylight ? 60 : "#8d7e69"));
+			metal.addColorStop(0.35, metalInk(daylight ? 35 : "#857660"));
+			metal.addColorStop(1, metalInk(daylight ? 22 : "#726350"));
 			ctx.fillStyle = metal;
 			ctx.fill(new Path2D(toolHeads[head]), "evenodd");
-		},
-	}),
+		}
+		return {
+			id,
+			label,
+			group: "Hanging tools",
+			draw: (ctx: CanvasRenderingContext2D) => drawTool(ctx),
+			daylight: (ctx: CanvasRenderingContext2D) => drawTool(ctx, true),
+		};
+	},
 );
 
 export function drawShopLightSpill(
@@ -315,9 +324,9 @@ export function drawLampMount(ctx: CanvasRenderingContext2D) {
 
 export function drawLampShade(ctx: CanvasRenderingContext2D, sunlit = false) {
 	const shade = ctx.createRadialGradient(469, 327, 1, 471, 335, 20);
-	shade.addColorStop(0, metalInk(sunlit ? 172 : "#73624e"));
-	shade.addColorStop(0.35, metalInk(sunlit ? 142 : "#635443"));
-	shade.addColorStop(0.73, metalInk(sunlit ? 102 : "#514437"));
+	shade.addColorStop(0, metalInk(sunlit ? 61 : "#73624e"));
+	shade.addColorStop(0.35, metalInk(sunlit ? 30 : "#635443"));
+	shade.addColorStop(0.73, metalInk(sunlit ? 18 : "#514437"));
 	shade.addColorStop(1, metalInk("#3d3329"));
 	fill(ctx, "M467 327q4-2 9 0 10 3 14 11-18 1-36 0 5-8 13-11Z", shade);
 	fill(ctx, "M457 334q5-5 11-7h7q-12 3-15 7Z", metalInk("#8c7a645f"));
