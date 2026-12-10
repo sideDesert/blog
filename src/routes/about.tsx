@@ -73,7 +73,7 @@ function About() {
 					</div>
 				</div>
 				<div className="relative">
-					<div className="relative h-32 w-full overflow-hidden md:h-auto md:aspect-[2.15] md:mask-l-from-85% [&>.workshop-scene]:h-full">
+					<div className="relative h-32 w-full overflow-hidden md:h-auto md:aspect-[2.15] dark:md:mask-l-from-85% [&>.workshop-scene]:h-full">
 						<WorkshopScene scene={scenes.about.public} />
 						<TentPuppets />
 						<WalkScenery page="about" />

@@ -313,11 +313,11 @@ export function drawLampMount(ctx: CanvasRenderingContext2D) {
 	fill(ctx, "M469 322h4.2l1.7 5.3-7.7.2Z", metalInk("#80705a"));
 }
 
-export function drawLampShade(ctx: CanvasRenderingContext2D) {
+export function drawLampShade(ctx: CanvasRenderingContext2D, sunlit = false) {
 	const shade = ctx.createRadialGradient(469, 327, 1, 471, 335, 20);
-	shade.addColorStop(0, metalInk("#73624e"));
-	shade.addColorStop(0.35, metalInk("#635443"));
-	shade.addColorStop(0.73, metalInk("#514437"));
+	shade.addColorStop(0, metalInk(sunlit ? 172 : "#73624e"));
+	shade.addColorStop(0.35, metalInk(sunlit ? 142 : "#635443"));
+	shade.addColorStop(0.73, metalInk(sunlit ? 102 : "#514437"));
 	shade.addColorStop(1, metalInk("#3d3329"));
 	fill(ctx, "M467 327q4-2 9 0 10 3 14 11-18 1-36 0 5-8 13-11Z", shade);
 	fill(ctx, "M457 334q5-5 11-7h7q-12 3-15 7Z", metalInk("#8c7a645f"));

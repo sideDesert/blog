@@ -29,7 +29,7 @@ export function DesertMasthead({
 				{children}
 			</div>
 			<div className="flex h-20 items-center justify-end overflow-hidden sm:h-36 [&_.workshop-scene>button[aria-pressed]]:w-12 sm:[&_.workshop-scene>button[aria-pressed]]:w-16">
-				<div className="relative aspect-2/1 w-full max-w-48 self-center sm:max-w-88 [&>.workshop-scene]:size-full [&>.workshop-scene]:mask-l-from-75%">
+				<div className="relative aspect-2/1 w-full max-w-48 self-center sm:max-w-88 [&>.workshop-scene]:size-full dark:[&>.workshop-scene]:mask-l-from-75%">
 					<WorkshopScene scene={scene} />
 					{sceneOverlay}
 				</div>

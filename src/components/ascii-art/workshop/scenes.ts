@@ -264,7 +264,12 @@ const workshopLayers = [
 	},
 	{ id: "lamplight", label: "Lamplight", ...lampLighting, draw: drawLamplight },
 	{ id: "lamp-mount", label: "Lamp cable and mount", draw: drawLampMount },
-	{ id: "lamp-shade", label: "Lamp shade", draw: drawLampShade },
+	{
+		id: "lamp-shade",
+		label: "Lamp shade",
+		draw: (ctx: CanvasRenderingContext2D) => drawLampShade(ctx),
+		daylight: (ctx: CanvasRenderingContext2D) => drawLampShade(ctx, true),
+	},
 	{
 		id: "lamp-rim",
 		label: "Lit rim of the lamp",
@@ -312,6 +317,7 @@ function dustPatches(
 const sceneArtwork = {
 	projects: {
 		objects: workshopLayers,
+		deepDaylightShadows: true,
 		solidForeground: true,
 		referenceGround: workshopTerrainLayers,
 		ridge: {
@@ -657,6 +663,7 @@ export type SceneLayer =
 
 export type Scene = {
 	solidForeground?: boolean;
+	deepDaylightShadows?: boolean;
 	layers: readonly SceneLayer[];
 	label: string;
 	daylightLabel?: string;
@@ -665,6 +672,7 @@ export type Scene = {
 
 type SceneArtwork = {
 	solidForeground?: boolean;
+	deepDaylightShadows?: boolean;
 	objects: readonly CanvasLayer[];
 	referenceGround: readonly CanvasLayer[];
 	ridge: RidgeArtwork;
@@ -719,6 +727,7 @@ function defineScenes(art: SceneArtwork, detail?: Scene["detail"]) {
 	return {
 		public: {
 			solidForeground: art.solidForeground,
+			deepDaylightShadows: art.deepDaylightShadows,
 			label,
 			daylightLabel,
 			layers: [

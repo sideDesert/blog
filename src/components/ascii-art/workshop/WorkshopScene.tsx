@@ -108,6 +108,7 @@ export function WorkshopScene({
 					solidForeground: Boolean(
 						(daylight && ridge) || scene.solidForeground,
 					),
+					deepDaylightShadows: scene.deepDaylightShadows,
 					paperFaces: daylight
 						? canvasLayers.flatMap(({ paperFace }) =>
 								paperFace ? [paperFace] : [],
@@ -286,7 +287,7 @@ export function WorkshopScene({
 							publicTerrain && (
 								<div
 									key={layer.id}
-									className="pointer-events-none absolute inset-x-0 mask-[linear-gradient(#000_35%,#000b_62%,transparent_100%)]"
+									className="pointer-events-none absolute inset-x-0 dark:mask-[linear-gradient(#000_35%,#000b_62%,transparent_100%)]"
 									style={{
 										top: `${terrainBand.top}%`,
 										height: `${terrainBand.height}%`,

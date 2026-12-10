@@ -12,13 +12,26 @@ import {
 import { terrainBand } from "../terrain/geometry";
 import { materialAt } from "./materialInk";
 
-function pixelInk(data: ImageData["data"], offset: number) {
-	const luminance =
-		data[offset] * 0.21 + data[offset + 1] * 0.72 + data[offset + 2] * 0.07;
-	return (data[offset + 3] / 255) * Math.max(0, luminance - 17);
+const daylightWhitePoint = 175;
+
+function luminanceAt(data: ImageData["data"], offset: number) {
+	return (
+		data[offset] * 0.21 + data[offset + 1] * 0.72 + data[offset + 2] * 0.07
+	);
 }
 
-function sampleInk(frame: ImageData, x: number, y: number) {
+function pixelInk(data: ImageData["data"], offset: number, daylight: boolean) {
+	const luminance = luminanceAt(data, offset);
+	const alpha = data[offset + 3] / 255;
+	if (daylight) {
+		// The source is painted for night. Reserve bare paper for its brightest surfaces.
+		const shadow = Math.max(0, 1 - luminance / daylightWhitePoint);
+		return alpha * 255 * shadow * shadow;
+	}
+	return alpha * Math.max(0, luminance - 17);
+}
+
+function sampleInk(frame: ImageData, x: number, y: number, daylight: boolean) {
 	const { data, width, height } = frame;
 	const sampleX = Math.max(0, x - 0.5);
 	const sampleY = Math.max(0, y - 0.5);
@@ -29,11 +42,11 @@ function sampleInk(frame: ImageData, x: number, y: number) {
 	const blendX = sampleX - left;
 	const blendY = sampleY - top;
 	const upper =
-		pixelInk(data, (top * width + left) * 4) * (1 - blendX) +
-		pixelInk(data, (top * width + right) * 4) * blendX;
+		pixelInk(data, (top * width + left) * 4, daylight) * (1 - blendX) +
+		pixelInk(data, (top * width + right) * 4, daylight) * blendX;
 	const lower =
-		pixelInk(data, (bottom * width + left) * 4) * (1 - blendX) +
-		pixelInk(data, (bottom * width + right) * 4) * blendX;
+		pixelInk(data, (bottom * width + left) * 4, daylight) * (1 - blendX) +
+		pixelInk(data, (bottom * width + right) * 4, daylight) * blendX;
 	return upper * (1 - blendY) + lower * blendY;
 }
 
@@ -57,6 +70,7 @@ export type DitherPaint = {
 	daylight: boolean;
 	backgroundColor: string;
 	solidForeground: boolean;
+	deepDaylightShadows?: boolean;
 	palette?: ReturnType<typeof readDesertInks>;
 	nightInks?: readonly string[];
 	detail?: readonly DitherDetail[];
@@ -101,6 +115,8 @@ export function readDesertInks(element: HTMLElement, dark: boolean) {
 		});
 	};
 	return {
+		sandInk: `rgb(${sand[1].join(" ")})`,
+		sandShadow: `rgb(${sand[0].join(" ")})`,
 		wood: materialShades("wood"),
 		glass: materialShades("glass"),
 		metal: materialShades("metal"),
@@ -125,6 +141,32 @@ export function readDesertInks(element: HTMLElement, dark: boolean) {
 	};
 }
 
+// The source canvas is scratch space once its original pixels have been sampled.
+function drawDaylightWash(
+	ctx: CanvasRenderingContext2D,
+	source: CanvasRenderingContext2D,
+	frame: ImageData,
+	color: string,
+	opacity: number,
+) {
+	const wash = source.createImageData(frame.width, frame.height);
+	for (let i = 0; i < frame.data.length; i += 4) {
+		const alpha = frame.data[i + 3];
+		if (alpha)
+			wash.data[i + 3] =
+				alpha * (1 - luminanceAt(frame.data, i) / daylightWhitePoint);
+	}
+	source.putImageData(wash, 0, 0);
+	source.save();
+	source.globalCompositeOperation = "source-in";
+	source.fillStyle = color;
+	source.fillRect(0, 0, frame.width, frame.height);
+	source.restore();
+	ctx.globalCompositeOperation = "source-over";
+	ctx.globalAlpha = opacity;
+	ctx.drawImage(source.canvas, 0, 0);
+}
+
 export function ditherCanvas(
 	ctx: CanvasRenderingContext2D,
 	source: CanvasRenderingContext2D,
@@ -134,25 +176,35 @@ export function ditherCanvas(
 	const { width, height } = source.canvas;
 	const frame = source.getImageData(0, 0, width, height);
 	ctx.clearRect(0, 0, width, height);
+	if (paint.paperFaces?.length) {
+		ctx.save();
+		ctx.translate(-origin.x, -origin.y);
+		ctx.fillStyle = paint.backgroundColor;
+		for (const face of paint.paperFaces) ctx.fill(new Path2D(face));
+		ctx.restore();
+	}
 	if (paint.solidForeground) {
 		ctx.save();
 		ctx.drawImage(source.canvas, 0, 0);
 		ctx.globalCompositeOperation = "source-in";
 		ctx.fillStyle = paint.backgroundColor;
 		ctx.fillRect(0, 0, width, height);
-		if (!paint.daylight) {
+		if (paint.daylight) {
+			drawDaylightWash(
+				ctx,
+				source,
+				frame,
+				(paint.deepDaylightShadows
+					? paint.palette?.sandShadow
+					: paint.palette?.sandInk) ?? "#111",
+				paint.deepDaylightShadows ? 0.98 : 0.55,
+			);
+		} else {
 			ctx.globalCompositeOperation = "source-atop";
 			ctx.globalAlpha = 0.34;
 			if (!paint.palette) ctx.filter = "grayscale(1)";
 			ctx.drawImage(source.canvas, 0, 0);
 		}
-		ctx.restore();
-	}
-	if (paint.paperFaces?.length) {
-		ctx.save();
-		ctx.translate(-origin.x, -origin.y);
-		ctx.fillStyle = paint.backgroundColor;
-		for (const face of paint.paperFaces) ctx.fill(new Path2D(face));
 		ctx.restore();
 	}
 	ctx.fillStyle = paint.daylight ? "#111" : "#efe9da";
@@ -220,7 +272,6 @@ function drawMarks(
 	columnPitch: number,
 ) {
 	const { width } = frame;
-	const rasterScale = ctx.getTransform().a;
 	const terrainHeight = (workshopHeight * terrainBand.height) / 100;
 	const rowOrigin = (workshopHeight * terrainBand.top) / 100;
 	const squareRowPitch =
@@ -241,8 +292,8 @@ function drawMarks(
 		for (let row = firstRow; row < lastRow; row++) {
 			const x = (column + 0.5) * columnPitch - origin.x;
 			const y = rowOrigin + (row + 0.5) * rowPitch - origin.y;
-			const ink = sampleInk(frame, x, y);
-			const coverage = daylight ? (ink - 9) / 44 : ink / 104;
+			const ink = sampleInk(frame, x, y, daylight);
+			const coverage = ink / (daylight ? 255 : 104);
 			if (coverage <= 0) continue;
 			const cell = sampleGlyphCell(column, row);
 			const intensity = Math.min(1, coverage);
@@ -266,7 +317,7 @@ function drawMarks(
 				const tone = Math.min(1, 0.24 + ink / 190);
 				ctx.fillStyle = nightInks[darkInkLevel(tone, cell.toneThreshold)];
 			} else if (palette) {
-				ctx.fillStyle = "#111";
+				ctx.fillStyle = palette.sandInk;
 			}
 			const centerX = x + cell.scatterX * columnPitch;
 			const centerY = y + cell.scatterY * rowPitch;
@@ -276,19 +327,7 @@ function drawMarks(
 			]) {
 				const x = centerX + left;
 				const y = centerY + top;
-				if (daylight) {
-					// Keep subpixel stipples from blending into a uniform gray on paper.
-					const x0 = Math.round(x * rasterScale);
-					const y0 = Math.round(y * rasterScale);
-					ctx.fillRect(
-						x0 / rasterScale,
-						y0 / rasterScale,
-						(Math.round((x + width) * rasterScale) - x0) / rasterScale,
-						(Math.round((y + height) * rasterScale) - y0) / rasterScale,
-					);
-				} else {
-					ctx.fillRect(x, y, width, height);
-				}
+				ctx.fillRect(x, y, width, height);
 			}
 		}
 	}

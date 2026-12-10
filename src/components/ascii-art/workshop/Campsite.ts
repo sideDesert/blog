@@ -122,9 +122,9 @@ const tentFly = "M394 313l85 7 51 61-79 17Z";
 
 function drawTentFly(ctx: CanvasRenderingContext2D, sunlit = false) {
 	const canvas = ctx.createLinearGradient(469, 315, 442, 400);
-	canvas.addColorStop(0, fabricInk(sunlit ? 17 : "#352c24"));
-	canvas.addColorStop(0.63, fabricInk(sunlit ? 33 : "#554637"));
-	canvas.addColorStop(1, fabricInk(sunlit ? 64 : "#80684f"));
+	canvas.addColorStop(0, fabricInk(sunlit ? 185 : "#352c24"));
+	canvas.addColorStop(0.63, fabricInk(sunlit ? 135 : "#554637"));
+	canvas.addColorStop(1, fabricInk(sunlit ? 80 : "#80684f"));
 	fill(ctx, tentFly, canvas);
 }
 
@@ -159,11 +159,11 @@ function drawTentFront(ctx: CanvasRenderingContext2D) {
 }
 
 function drawTentDoor(ctx: CanvasRenderingContext2D, sunlit = false) {
-	fill(ctx, "M363 391l31-72 34 75Z", fabricInk(sunlit ? 168 : "#231b15"));
+	fill(ctx, "M363 391l31-72 34 75Z", fabricInk(sunlit ? 14 : "#231b15"));
 	fill(
 		ctx,
 		"M394 320l7 11 31 64-7-1-22-43-9-23-27 64-7-.5Z",
-		fabricInk(sunlit ? 36 : "#9d8465"),
+		fabricInk(sunlit ? 140 : "#9d8465"),
 	);
 }
 

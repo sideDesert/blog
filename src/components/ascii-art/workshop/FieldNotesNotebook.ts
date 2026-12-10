@@ -39,11 +39,11 @@ function drawDaylightPage(
 		left ? 716 : 804,
 		left ? 387 : 429,
 	);
-	shade.addColorStop(0, dither ? paperInk(40) : "#dbd8d0");
-	shade.addColorStop(0.28, dither ? paperInk(26) : "#f0eee8");
-	shade.addColorStop(0.8, dither ? paperInk(16) : pageBackground());
+	shade.addColorStop(0, dither ? paperInk(115) : "#dbd8d0");
+	shade.addColorStop(0.28, dither ? paperInk(155) : "#f0eee8");
+	shade.addColorStop(0.8, dither ? paperInk(200) : pageBackground());
 	fill(ctx, path, shade);
-	stroke(ctx, path, dither ? paperInk(105) : "#a49f93", 0.7);
+	stroke(ctx, path, dither ? paperInk(55) : "#a49f93", 0.7);
 }
 const cover =
 	"M637 427l62-68q53-10 82 7 38-5 83 9l-33 80c-34-2-65-13-87-12q-6 4-13-2c-27-8-64-8-94-10Z";
@@ -239,17 +239,17 @@ function drawPageCorner(
 		0,
 		daylight === "flat"
 			? pageBackground()
-			: paperInk(daylight ? 16 : "#b09d83"),
+			: paperInk(daylight ? 200 : "#b09d83"),
 	);
 	paper.addColorStop(
 		1,
-		daylight === "flat" ? "#e6e3db" : paperInk(daylight ? 33 : "#9d8c76"),
+		daylight === "flat" ? "#e6e3db" : paperInk(daylight ? 140 : "#9d8c76"),
 	);
 	fill(ctx, `${edge}L${tipX - 8} 396q-6-11-20-15Z`, paper);
 	stroke(
 		ctx,
 		edge,
-		daylight === "flat" ? "#a49f93" : paperInk(daylight ? 48 : "#baa78c"),
+		daylight === "flat" ? "#a49f93" : paperInk(daylight ? 75 : "#baa78c"),
 		0.9,
 	);
 }
@@ -525,7 +525,7 @@ export const notebookLayers = [
 		detail: notebookDither,
 		draw: drawNotebookCover,
 		daylight: (ctx: CanvasRenderingContext2D, dither: boolean) =>
-			fill(ctx, cover, dither ? woodInk(130) : "#504537"),
+			fill(ctx, cover, dither ? woodInk(30) : "#504537"),
 	},
 	...notebookPageLayers,
 	{

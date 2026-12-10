@@ -262,6 +262,19 @@ function drawLookoutRise(ctx: CanvasRenderingContext2D) {
 	);
 }
 
+function drawDaylightLookoutRise(ctx: CanvasRenderingContext2D) {
+	// Let the foot of the hill disappear into the terrain behind it.
+	ctx.clip(new Path2D(lookoutRiseOutline));
+	ctx.translate(833, 216);
+	ctx.scale(215, 110);
+	const slope = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+	slope.addColorStop(0, "#827768");
+	slope.addColorStop(0.55, "#998e7ac0");
+	slope.addColorStop(1, "#998e7a00");
+	ctx.fillStyle = slope;
+	ctx.fillRect(-1, -1, 2, 2);
+}
+
 const lookoutSlopeLayers = (
 	[
 		[
@@ -589,6 +602,7 @@ export const fieldNotesLayers = [
 		id: "lookout-rise",
 		label: "Lookout rise",
 		draw: drawLookoutRise,
+		daylight: drawDaylightLookoutRise,
 		detail: lookoutDither,
 	},
 	...lookoutSlopeLayers.map((layer) => ({ ...layer, detail: lookoutDither })),

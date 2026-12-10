@@ -85,9 +85,9 @@ const frameLayers = timberLayers("Shop frame", [
 		]),
 		interior,
 		shadedFace(interior, 300, 412, [
-			[0, woodInk(71)],
-			[0.35, woodInk(53)],
-			[1, woodInk(28)],
+			[0, woodInk(12)],
+			[0.6, woodInk(20)],
+			[1, woodInk(42)],
 		]),
 	],
 	[
@@ -136,21 +136,25 @@ function rafter(path: string): Paint {
 
 const topRafter = rafter("M320 307l50-23 6-.8L562 313l-2 2-186-29-51 23Z");
 
+function drawRoofFace(ctx: CanvasRenderingContext2D, sunlit = false) {
+	const roof = ctx.createLinearGradient(373, 283, 370, 303);
+	roof.addColorStop(0, woodInk(sunlit ? 210 : 175));
+	roof.addColorStop(0.52, woodInk(sunlit ? 195 : 146));
+	roof.addColorStop(1, woodInk(sunlit ? 132 : 102));
+	fill(ctx, "M373 283l189 30-186-10Z", roof);
+	const westFace = ctx.createLinearGradient(373, 283, 376, 303);
+	westFace.addColorStop(0, woodInk(sunlit ? 142 : 134));
+	westFace.addColorStop(1, woodInk(sunlit ? 67 : 80));
+	fill(ctx, "M320 307l53-24 3 20Z", westFace);
+}
+
 const roofLayers = timberLayers("Shop roof", [
 	[
 		"shop-roof-face",
 		"Weathered roof face",
-		(ctx) => {
-			const roof = ctx.createLinearGradient(373, 283, 370, 303);
-			roof.addColorStop(0, woodInk(175));
-			roof.addColorStop(0.52, woodInk(146));
-			roof.addColorStop(1, woodInk(102));
-			fill(ctx, "M373 283l189 30-186-10Z", roof);
-			const westFace = ctx.createLinearGradient(373, 283, 376, 303);
-			westFace.addColorStop(0, woodInk(134));
-			westFace.addColorStop(1, woodInk(80));
-			fill(ctx, "M320 307l53-24 3 20Z", westFace);
-		},
+		(ctx) => drawRoofFace(ctx),
+		undefined,
+		(ctx) => drawRoofFace(ctx, true),
 	],
 	[
 		"shop-roof-soffit",
@@ -274,6 +278,11 @@ const leanToLayers = timberLayers("Lean-to frame", [
 			[1, woodInk("#15121080")],
 		]),
 		leanToInterior,
+		shadedFace(leanToInterior, 329, 404, [
+			[0, woodInk(27)],
+			[0.5, woodInk("#81735f88")],
+			[1, woodInk("#a89b8040")],
+		]),
 	],
 	[
 		"lean-to-upper-rafter",

@@ -151,6 +151,9 @@
 	opacity: 0.87;
 	filter: grayscale(0.86) blur(0.45px);
 }
+.light :is(.puppet-rabbit, .puppet-coyote) {
+	opacity: 0.4;
+}
 .puppet-rabbit.ducking {
 	transform: translate(-3px, 16px) rotate(-6deg);
 	transform-origin: 456px 395px;
