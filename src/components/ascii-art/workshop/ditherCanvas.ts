@@ -55,6 +55,8 @@ export type DitherDetail = DitherBounds & {
 
 export type DitherPaint = {
 	daylight: boolean;
+	backgroundColor: string;
+	solidForeground: boolean;
 	palette?: ReturnType<typeof readDesertInks>;
 	nightInks?: readonly string[];
 	detail?: readonly DitherDetail[];
@@ -100,7 +102,7 @@ export function readDesertInks(element: HTMLElement, dark: boolean) {
 	};
 	return {
 		wood: materialShades("wood"),
-		fabric: materialShades("fabric"),
+		glass: materialShades("glass"),
 		metal: materialShades("metal"),
 		paper: dark ? materialShades("paper") : Array<string>(256).fill("#111"),
 		hemp: materialShades("hemp"),
@@ -132,14 +134,28 @@ export function ditherCanvas(
 	const { width, height } = source.canvas;
 	const frame = source.getImageData(0, 0, width, height);
 	ctx.clearRect(0, 0, width, height);
+	if (paint.solidForeground) {
+		ctx.save();
+		ctx.drawImage(source.canvas, 0, 0);
+		ctx.globalCompositeOperation = "source-in";
+		ctx.fillStyle = paint.backgroundColor;
+		ctx.fillRect(0, 0, width, height);
+		if (!paint.daylight) {
+			ctx.globalCompositeOperation = "source-atop";
+			ctx.globalAlpha = 0.34;
+			if (!paint.palette) ctx.filter = "grayscale(1)";
+			ctx.drawImage(source.canvas, 0, 0);
+		}
+		ctx.restore();
+	}
 	if (paint.paperFaces?.length) {
 		ctx.save();
 		ctx.translate(-origin.x, -origin.y);
-		ctx.fillStyle = "#fcfbf7";
+		ctx.fillStyle = paint.backgroundColor;
 		for (const face of paint.paperFaces) ctx.fill(new Path2D(face));
 		ctx.restore();
 	}
-	ctx.fillStyle = paint.daylight ? "#000" : "#efe9da";
+	ctx.fillStyle = paint.daylight ? "#111" : "#efe9da";
 
 	const bounds = {
 		left: origin.x,
@@ -204,8 +220,7 @@ function drawMarks(
 	columnPitch: number,
 ) {
 	const { width } = frame;
-	const snapToPixels = daylight && !palette;
-	const scale = ctx.getTransform().a;
+	const rasterScale = ctx.getTransform().a;
 	const terrainHeight = (workshopHeight * terrainBand.height) / 100;
 	const rowOrigin = (workshopHeight * terrainBand.top) / 100;
 	const squareRowPitch =
@@ -214,7 +229,7 @@ function drawMarks(
 	const stamps = createDitherStamps(
 		columnPitch,
 		squareRowPitch,
-		daylight ? desertDotSize * 1.2 : desertDotSize,
+		desertDotSize,
 		daylight,
 	);
 	const firstColumn = Math.max(0, Math.floor(bounds.left / columnPitch));
@@ -233,6 +248,7 @@ function drawMarks(
 			const intensity = Math.min(1, coverage);
 			const size = glyphSize(intensity, cell.rank);
 			if (!size) continue;
+			let materialColor: string | undefined;
 			if (palette) {
 				const offset =
 					(Math.max(0, Math.floor(y)) * width + Math.max(0, Math.floor(x))) * 4;
@@ -241,10 +257,16 @@ function drawMarks(
 					frame.data[offset + 1],
 					frame.data[offset + 2],
 				);
-				ctx.fillStyle = palette[material][Math.round(ink)];
+				if (material !== "fabric")
+					materialColor = palette[material][Math.round(ink)];
+			}
+			if (materialColor) {
+				ctx.fillStyle = materialColor;
 			} else if (nightInks) {
 				const tone = Math.min(1, 0.24 + ink / 190);
 				ctx.fillStyle = nightInks[darkInkLevel(tone, cell.toneThreshold)];
+			} else if (palette) {
+				ctx.fillStyle = "#111";
 			}
 			const centerX = x + cell.scatterX * columnPitch;
 			const centerY = y + cell.scatterY * rowPitch;
@@ -254,14 +276,15 @@ function drawMarks(
 			]) {
 				const x = centerX + left;
 				const y = centerY + top;
-				if (snapToPixels) {
-					const leftPixel = Math.round(x * scale);
-					const topPixel = Math.round(y * scale);
+				if (daylight) {
+					// Keep subpixel stipples from blending into a uniform gray on paper.
+					const x0 = Math.round(x * rasterScale);
+					const y0 = Math.round(y * rasterScale);
 					ctx.fillRect(
-						leftPixel / scale,
-						topPixel / scale,
-						(Math.round((x + width) * scale) - leftPixel) / scale,
-						(Math.round((y + height) * scale) - topPixel) / scale,
+						x0 / rasterScale,
+						y0 / rasterScale,
+						(Math.round((x + width) * rasterScale) - x0) / rasterScale,
+						(Math.round((y + height) * rasterScale) - y0) / rasterScale,
 					);
 				} else {
 					ctx.fillRect(x, y, width, height);

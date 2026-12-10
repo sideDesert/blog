@@ -1,6 +1,8 @@
 import { posts } from "virtual:posts";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { scenes } from "#/components/ascii-art/workshop/scenes";
+import { WalkScenery } from "#/components/eggs/DesertWalk";
+import { FieldNotebook } from "#/components/eggs/FieldNotebook";
 import { DesertMasthead } from "#/components/ui/DesertMasthead";
 import { desertMain } from "#/components/ui/desert-layout";
 import { PostCover } from "#/components/ui/PostCover";
@@ -25,6 +27,12 @@ function Posts() {
 				title="Blog"
 				description="Notes on databases, systems, and what I’m learning."
 				scene={scenes.blog.public}
+				sceneOverlay={
+					<>
+						<FieldNotebook posts={posts} />
+						<WalkScenery page="blog" />
+					</>
+				}
 			/>
 			{featured ? (
 				<Link

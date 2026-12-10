@@ -7,11 +7,13 @@ export function DesertMasthead({
 	title,
 	description,
 	scene,
+	sceneOverlay,
 	children,
 }: {
 	title: string;
 	description: string;
 	scene: Scene;
+	sceneOverlay?: ReactNode;
 	children?: ReactNode;
 }) {
 	return (
@@ -26,8 +28,11 @@ export function DesertMasthead({
 				</p>
 				{children}
 			</div>
-			<div className="flex h-20 items-center justify-end overflow-hidden sm:h-36 [&_.workshop-scene>button[aria-pressed]]:w-12 sm:[&_.workshop-scene>button[aria-pressed]]:w-16 [&>.workshop-scene]:self-center [&>.workshop-scene]:mask-l-from-75% [&>.workshop-scene]:aspect-2/1 [&>.workshop-scene]:w-full [&>.workshop-scene]:max-w-48 sm:[&>.workshop-scene]:max-w-88">
-				<WorkshopScene scene={scene} />
+			<div className="flex h-20 items-center justify-end overflow-hidden sm:h-36 [&_.workshop-scene>button[aria-pressed]]:w-12 sm:[&_.workshop-scene>button[aria-pressed]]:w-16">
+				<div className="relative aspect-2/1 w-full max-w-48 self-center sm:max-w-88 [&>.workshop-scene]:size-full [&>.workshop-scene]:mask-l-from-75%">
+					<WorkshopScene scene={scene} />
+					{sceneOverlay}
+				</div>
 			</div>
 		</header>
 	);

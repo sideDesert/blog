@@ -37,7 +37,8 @@ export function paintWorkshop(
 	paint: Paint,
 ) {
 	const source =
-		paint.dither && ctx.canvas.width > workshopWidth
+		paint.dither &&
+		(ctx.canvas.width > workshopWidth || paint.dither.solidForeground)
 			? makeCanvas(workshopWidth, workshopHeight).getContext("2d", {
 					willReadFrequently: true,
 				})
@@ -65,7 +66,7 @@ export function createPatch(
 	if (!ctx) return;
 	const rasterScale = target.canvas.width / workshopWidth;
 	const output =
-		paint.dither && rasterScale > 1
+		paint.dither && (rasterScale > 1 || paint.dither.solidForeground)
 			? makeCanvas(
 					patchWidth * rasterScale,
 					patchHeight * rasterScale,

@@ -268,6 +268,7 @@ export default function DesertTexture({
 		<canvas
 			ref={canvasRef}
 			className="desert-texture absolute inset-0 h-full w-full"
+			data-layer={layer}
 			data-colored={color || undefined}
 		/>
 	);

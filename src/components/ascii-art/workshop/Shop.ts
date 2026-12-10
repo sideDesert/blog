@@ -1,4 +1,11 @@
-import { fabricInk, flameInk, hempInk, metalInk, woodInk } from "./materialInk";
+import {
+	fabricInk,
+	flameInk,
+	glassInk,
+	hempInk,
+	metalInk,
+	woodInk,
+} from "./materialInk";
 import { awningContours } from "./awningContours";
 import { fill, fillTerrainContours, stroke } from "./canvasShapes";
 
@@ -155,11 +162,11 @@ export const benchSupplyLayers = benchContainers.map(
 			const left = x - width / 2;
 			const right = x + width / 2;
 			const shoulder = Math.min(height * 0.29, 2.4);
-			const glassInk = [fabricInk, hempInk, metalInk][index % 3];
+			const tint = [glassInk, hempInk, metalInk][index % 3];
 			const glass = ctx.createLinearGradient(left, 0, right, 0);
-			glass.addColorStop(0, glassInk("#534636"));
-			glass.addColorStop(0.38, glassInk("#89765d"));
-			glass.addColorStop(1, glassInk("#473c2f"));
+			glass.addColorStop(0, tint("#534636"));
+			glass.addColorStop(0.38, tint("#89765d"));
+			glass.addColorStop(1, tint("#473c2f"));
 			fill(
 				ctx,
 				`M${left} ${base}V${top + shoulder}l${width / 2 - neck} -${shoulder}h${2 * neck}L${right} ${top + shoulder}V${base}Z`,

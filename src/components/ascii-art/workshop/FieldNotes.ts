@@ -620,6 +620,10 @@ export const fieldNotesLayers = [
 		label: "Weathered ledge highlights",
 		group: "Notebook ledge",
 		draw: drawLedgeWeathering,
+		daylight: (ctx: CanvasRenderingContext2D) => {
+			ctx.globalAlpha = 0.4;
+			drawLedgeWeathering(ctx);
+		},
 	},
 	{
 		id: "ledge-crown",

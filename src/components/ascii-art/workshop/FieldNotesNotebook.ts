@@ -21,6 +21,12 @@ const rightPage =
 	"M744 434q21-31 37-68 36-4 78 9l-30 68C799 438 768 424 744 434Z";
 const paperPath = `${leftPage} ${rightPage}`;
 const frontEdge = "M644 421C677 419 721 414 744 434C768 424 799 438 829 443";
+function pageBackground() {
+	return getComputedStyle(document.documentElement)
+		.getPropertyValue("--background")
+		.trim();
+}
+
 function drawDaylightPage(
 	ctx: CanvasRenderingContext2D,
 	path: string,
@@ -35,9 +41,9 @@ function drawDaylightPage(
 	);
 	shade.addColorStop(0, dither ? paperInk(40) : "#dbd8d0");
 	shade.addColorStop(0.28, dither ? paperInk(26) : "#f0eee8");
-	shade.addColorStop(0.8, dither ? paperInk(16) : "#fcfbf7");
+	shade.addColorStop(0.8, dither ? paperInk(16) : pageBackground());
 	fill(ctx, path, shade);
-	stroke(ctx, path, dither ? paperInk(55) : "#a49f93", 0.7);
+	stroke(ctx, path, dither ? paperInk(105) : "#a49f93", 0.7);
 }
 const cover =
 	"M637 427l62-68q53-10 82 7 38-5 83 9l-33 80c-34-2-65-13-87-12q-6 4-13-2c-27-8-64-8-94-10Z";
@@ -231,7 +237,9 @@ function drawPageCorner(
 	const paper = ctx.createLinearGradient(tipX, tipY, 838, 391);
 	paper.addColorStop(
 		0,
-		daylight === "flat" ? "#fcfbf7" : paperInk(daylight ? 16 : "#b09d83"),
+		daylight === "flat"
+			? pageBackground()
+			: paperInk(daylight ? 16 : "#b09d83"),
 	);
 	paper.addColorStop(
 		1,
@@ -516,6 +524,8 @@ export const notebookLayers = [
 		label: "Notebook cover",
 		detail: notebookDither,
 		draw: drawNotebookCover,
+		daylight: (ctx: CanvasRenderingContext2D, dither: boolean) =>
+			fill(ctx, cover, dither ? woodInk(130) : "#504537"),
 	},
 	...notebookPageLayers,
 	{

@@ -1,6 +1,6 @@
 import type { CloudPlacement } from "../DesertTexture";
 import type { NightStar } from "../NightStars";
-import type { createRidgeArtwork } from "../terrain/geometry";
+import type { RidgeArtwork } from "../terrain/geometry";
 import type { CanvasLayer, Layer } from "./sceneLayer";
 import type { DitherPaint } from "./ditherCanvas";
 import {
@@ -312,8 +312,66 @@ function dustPatches(
 const sceneArtwork = {
 	projects: {
 		objects: workshopLayers,
+		solidForeground: true,
 		referenceGround: workshopTerrainLayers,
-		ridge: projectRidge,
+		ridge: {
+			points: projectRidge,
+			normalSpan: 0.036,
+			faces: [
+				{
+					anchor: 0.21,
+					toe: 0.32,
+					width: 0.085,
+					extent: 0.89,
+					strength: 0.76,
+					bend: -0.03,
+				},
+				{
+					anchor: 0.326,
+					toe: 0.46,
+					width: 0.093,
+					extent: 0.91,
+					strength: 0.8,
+					bend: 0.014,
+				},
+				{
+					anchor: 0.56,
+					toe: 0.66,
+					width: 0.068,
+					extent: 0.8,
+					strength: 0.62,
+					bend: 0.012,
+				},
+				{
+					anchor: 0.919,
+					toe: 0.98,
+					width: 0.061,
+					extent: 0.87,
+					strength: 0.71,
+					bend: -0.014,
+				},
+			],
+			foothills: [
+				{
+					name: "West foothills",
+					center: 0.265,
+					leftWidth: 0.24,
+					rightWidth: 0.18,
+					crestDepth: 0.74,
+					footDepth: 0.9,
+					height: 0.26,
+				},
+				{
+					name: "Radio knoll",
+					center: 0.681,
+					leftWidth: 0.145,
+					rightWidth: 0.24,
+					crestDepth: 0.76,
+					footDepth: 0.93,
+					height: 0.202,
+				},
+			],
+		},
 		plants: workshopPlants,
 		dust: dustPatches([
 			["dust-west-cactus", "Dust by the west cactus", 124, 443],
@@ -386,7 +444,63 @@ const sceneArtwork = {
 	blog: {
 		objects: fieldNotesLayers,
 		referenceGround: fieldNotesTerrainLayers,
-		ridge: blogRidge,
+		ridge: {
+			points: blogRidge,
+			faces: [
+				{
+					anchor: 0.105,
+					toe: 0.191,
+					width: 0.072,
+					extent: 0.84,
+					strength: 0.62,
+					bend: -0.017,
+				},
+				{
+					anchor: 0.18,
+					toe: 0.305,
+					width: 0.087,
+					extent: 0.94,
+					strength: 0.77,
+					bend: -0.026,
+				},
+				{
+					anchor: 0.286,
+					toe: 0.392,
+					width: 0.083,
+					extent: 0.88,
+					strength: 0.72,
+					bend: 0.01,
+				},
+				{
+					anchor: 0.488,
+					toe: 0.62,
+					width: 0.09,
+					extent: 0.83,
+					strength: 0.59,
+					bend: -0.018,
+				},
+			],
+			foothills: [
+				{
+					name: "West valley bank",
+					center: 0.18,
+					leftWidth: 0.2,
+					rightWidth: 0.21,
+					crestDepth: 0.735,
+					footDepth: 0.91,
+					height: 0.28,
+				},
+				{
+					name: "East valley bank",
+					center: 0.83,
+					leftWidth: 0.21,
+					rightWidth: 0.19,
+					crestDepth: 0.79,
+					footDepth: 0.96,
+					height: 0.29,
+				},
+			],
+		},
 		plants: fieldNotesPlants,
 		dust: dustPatches([
 			["dust-west-valley", "Dust on the west valley floor", 197, 425],
@@ -452,7 +566,63 @@ const sceneArtwork = {
 	about: {
 		objects: campsiteLayers,
 		referenceGround: campsiteTerrainLayers,
-		ridge: aboutRidge,
+		ridge: {
+			points: aboutRidge,
+			faces: [
+				{
+					anchor: 0.147,
+					toe: 0.29,
+					width: 0.095,
+					extent: 0.91,
+					strength: 0.78,
+					bend: -0.034,
+				},
+				{
+					anchor: 0.24,
+					toe: 0.376,
+					width: 0.084,
+					extent: 0.86,
+					strength: 0.58,
+					bend: 0.016,
+				},
+				{
+					anchor: 0.75,
+					toe: 0.875,
+					width: 0.088,
+					extent: 0.93,
+					strength: 0.77,
+					bend: -0.029,
+				},
+				{
+					anchor: 0.829,
+					toe: 0.96,
+					width: 0.079,
+					extent: 0.82,
+					strength: 0.61,
+					bend: 0.018,
+				},
+			],
+			foothills: [
+				{
+					name: "West canyon bench",
+					center: 0.24,
+					leftWidth: 0.22,
+					rightWidth: 0.2,
+					crestDepth: 0.76,
+					footDepth: 0.94,
+					height: 0.22,
+				},
+				{
+					name: "East canyon bench",
+					center: 0.8,
+					leftWidth: 0.2,
+					rightWidth: 0.25,
+					crestDepth: 0.75,
+					footDepth: 0.96,
+					height: 0.225,
+				},
+			],
+		},
 		plants: campsitePlants,
 		dust: dustPatches([
 			["dust-camp-cactus", "Dust near the west cactus", 143, 428],
@@ -468,12 +638,11 @@ const sceneArtwork = {
 	},
 } as const;
 
-type Ridge = Parameters<typeof createRidgeArtwork>[0];
 type Cloud = Layer & CloudPlacement;
 
 export type SceneLayer =
 	| (CanvasLayer & { kind: "paint" })
-	| (Layer & { kind: "ridge"; ridge: Ridge })
+	| (Layer & { kind: "ridge"; ridge: RidgeArtwork })
 	| (Layer & { kind: "sand" })
 	| (Layer & { kind: "default-clouds" })
 	| (Cloud & { kind: "cloud" })
@@ -487,6 +656,7 @@ export type SceneLayer =
 	| (Layer & DustPatch & { kind: "dust" });
 
 export type Scene = {
+	solidForeground?: boolean;
 	layers: readonly SceneLayer[];
 	label: string;
 	daylightLabel?: string;
@@ -494,9 +664,10 @@ export type Scene = {
 };
 
 type SceneArtwork = {
+	solidForeground?: boolean;
 	objects: readonly CanvasLayer[];
 	referenceGround: readonly CanvasLayer[];
-	ridge: Ridge;
+	ridge: RidgeArtwork;
 	clouds?: readonly Cloud[];
 	stars?: readonly NightStar[];
 	shootingStar?: boolean;
@@ -547,6 +718,7 @@ function defineScenes(art: SceneArtwork, detail?: Scene["detail"]) {
 	const { label, daylightLabel } = art;
 	return {
 		public: {
+			solidForeground: art.solidForeground,
 			label,
 			daylightLabel,
 			layers: [

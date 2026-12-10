@@ -209,7 +209,20 @@ export default function Sun({
 	useEffect(() => {
 		const svgElement = ref.current;
 
-		if (!svgElement || !motion) return;
+		if (!svgElement) return;
+		if (!motion) {
+			if (!onBrush) return;
+			const chime = (event: PointerEvent) => {
+				const matrix = svgElement.getScreenCTM();
+				if (!matrix || (!event.movementX && !event.movementY)) return;
+				const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+					matrix.inverse(),
+				);
+				if (insideCircle(p.x, p.y, circles.C)) onBrush(0.65);
+			};
+			svgElement.addEventListener("pointermove", chime);
+			return () => svgElement.removeEventListener("pointermove", chime);
+		}
 
 		const elements =
 			svgElement.querySelectorAll<SVGTextElement>("text[data-trail]");
@@ -412,7 +425,7 @@ export default function Sun({
 				element.textContent = "";
 			});
 		};
-	}, [dots, onBrush, motion]);
+	}, [circles.C, dots, onBrush, motion]);
 
 	return (
 		<svg
@@ -440,7 +453,6 @@ export default function Sun({
 			<g
 				pointerEvents="none"
 				fill={trailColor}
-				fontFamily="monospace"
 				fontWeight="bold"
 				fontSize={TRAIL.fontSize}
 				textAnchor="middle"

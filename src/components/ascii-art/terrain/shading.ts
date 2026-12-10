@@ -23,6 +23,7 @@ export type SurfaceSeam = {
 	width: number;
 	extent: number;
 	strength: number;
+	bend?: number;
 };
 
 export type SeamPoint = { x: number; y: number };
@@ -150,6 +151,11 @@ function smoothstep(start: number, end: number, value: number) {
 }
 
 function seamX(seam: SurfaceSeam, progress: number) {
+	if (seam.bend !== undefined) {
+		const slope = progress * (seam.toe - seam.anchor);
+		const curve = seam.bend * Math.sin(Math.PI * progress);
+		return seam.anchor + slope + curve;
+	}
 	return seam.anchor + (seam.toe - seam.anchor) * smoothstep(0.22, 1, progress);
 }
 
@@ -177,10 +183,13 @@ function seamShadow(x: number, slopePosition: number, seams: SurfaceSeam[]) {
 		if (slopePosition >= seam.extent) continue;
 
 		const progress = slopePosition / seam.extent;
-		const across = (x - seamX(seam, progress)) / seam.width;
-		const face =
-			smoothstep(-0.04, 0.16, across) * (1 - smoothstep(0.26, 1, across));
-		const fade = 1 - smoothstep(0.55, 1, progress);
+		const curved = seam.bend !== undefined;
+		const width = seam.width * (curved ? 0.62 + 0.64 * progress : 1);
+		const across = (x - seamX(seam, progress)) / width;
+		const face = curved
+			? smoothstep(-0.45, 0.27, across) * (1 - smoothstep(0.32, 1, across))
+			: smoothstep(-0.04, 0.16, across) * (1 - smoothstep(0.26, 1, across));
+		const fade = 1 - smoothstep(curved ? 0.25 : 0.55, 1, progress);
 		shadow = Math.max(shadow, seam.strength * face * fade);
 	}
 	return shadow;
@@ -252,15 +261,16 @@ function ridgeColumnsAt(
 	ridgeAt: (x: number) => number,
 	blocks: DepthBlock[],
 	scale: number,
+	normalSpan = 0.002,
 ) {
 	const frame = terrainFrame;
 	const derivativeStep = 0.002;
 	const drawX = x * frame.width;
 	const silhouette = (ridgeAt(drawX) - frame.top) / frame.height;
 	const skylineSlope =
-		(ridgeAt(drawX - derivativeStep * frame.width) -
-			ridgeAt(drawX + derivativeStep * frame.width)) /
-		(2 * derivativeStep * frame.height);
+		(ridgeAt(drawX - normalSpan * frame.width) -
+			ridgeAt(drawX + normalSpan * frame.width)) /
+		(2 * normalSpan * frame.height);
 	const ridges = [
 		ridgeColumn(
 			skylineDepth,
@@ -552,6 +562,7 @@ export function createDotPaths(
 	scale: number,
 	gridSize: number,
 	dotSize: number,
+	normalSpan?: number,
 ) {
 	const frame = terrainFrame;
 	// Landscape places the terrain in 39.28% of the artwork's width.
@@ -572,7 +583,13 @@ export function createDotPaths(
 	for (let column = 0; column * gridSize < frame.width; column++) {
 		const drawX = (column + 0.5) * gridSize;
 		const x = drawX / frame.width;
-		const { silhouette, ridges } = ridgeColumnsAt(x, ridgeAt, blocks, scale);
+		const { silhouette, ridges } = ridgeColumnsAt(
+			x,
+			ridgeAt,
+			blocks,
+			scale,
+			normalSpan,
+		);
 		const shadowX = x * frame.aspectRatio;
 		const drawnSegments = allDrawnSegments.filter(
 			({ x: start, dx }) =>

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, realpathSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import {
 	dirname,
 	extname,
@@ -26,6 +26,7 @@ type Note = {
 	title: string;
 	draft: boolean;
 	summary?: string;
+	cutOpening?: string;
 	cover?: string;
 	coverLight?: string;
 	markdown: string;
@@ -87,6 +88,7 @@ function readNote(
 		title,
 		draft,
 		summary: stringProperty(properties, "summary"),
+		cutOpening: stringProperty(properties, "cutOpening"),
 		cover: stringProperty(properties, "cover"),
 		coverLight: stringProperty(properties, "coverLight"),
 		markdown: source.slice(frontmatter[0].length),
@@ -318,6 +320,7 @@ export function postSource(): Plugin {
 				slug: note.slug,
 				title: note.title,
 				summary: note.summary,
+				cutOpening: note.cutOpening,
 				cover: coverFor(note, note.cover),
 				coverLight: coverFor(note, note.coverLight),
 			}));

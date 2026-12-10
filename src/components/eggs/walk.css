@@ -1,0 +1,210 @@
+.desert-walk {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.walk-weed,
+.walk-postcard {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	color: var(--foreground);
+}
+.walk-weed {
+	left: var(--weed-x);
+	top: var(--weed-y);
+	width: 48px;
+	height: 48px;
+	transform: translate(-50%, -50%);
+	pointer-events: auto;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	--weed-enter: -24px;
+	--weed-exit: calc(100% + 24px);
+	--weed-spin: var(--weed-turn, 300deg);
+}
+.walk-weed:active {
+	cursor: grabbing;
+}
+.walk-weed[data-direction="left"] {
+	--weed-enter: calc(100% + 24px);
+	--weed-exit: -24px;
+	--weed-spin: calc(-1 * var(--weed-turn, 300deg));
+}
+.walk-weed img,
+.weed-in-hand {
+	width: clamp(18px, 2vw, 27px);
+	pointer-events: none;
+	user-select: none;
+	filter: grayscale(1) brightness(0.45);
+}
+.dark :is(.walk-weed img, .weed-in-hand) {
+	filter: grayscale(1) brightness(1.05);
+}
+.desert-walk[data-colored="true"] .walk-weed img,
+.weed-in-hand[data-colored="true"] {
+	filter: saturate(0.82) contrast(1.12);
+}
+.weed-in-hand {
+	position: fixed;
+	z-index: 50;
+	left: 50%;
+	top: 4rem;
+}
+.weed-drop {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: auto;
+	cursor: grabbing;
+}
+.walk-weed[data-weed="leaving"] {
+	animation: weed-away 0.95s ease-in both;
+}
+.walk-weed[data-weed="leaving"] img {
+	animation: weed-roll 0.95s ease-in both;
+}
+.walk-weed[data-weed="arriving"] {
+	--extra-stops: calc(var(--weed-steps) - 1);
+	--weed-roll-time: calc(1.5s + var(--extra-stops) * 0.9s);
+	--weed-travel-time: calc(var(--extra-stops) * 0.18s);
+	--weed-turn: calc(1.15turn + var(--extra-stops) * 0.45turn);
+	animation: weed-arrive var(--weed-roll-time) cubic-bezier(0.24, 0.47, 0.38, 1) var(--weed-travel-time) both;
+}
+.walk-weed[data-weed="arriving"] img {
+	animation: weed-roll var(--weed-roll-time) cubic-bezier(0.24, 0.47, 0.38, 1) var(--weed-travel-time) both;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.walk-weed[data-weed="arriving"]:hover,
+	.walk-weed[data-weed="arriving"]:hover img {
+		animation-play-state: paused;
+	}
+}
+@keyframes weed-away {
+	to {
+		left: var(--weed-exit);
+	}
+}
+@keyframes weed-arrive {
+	from {
+		left: var(--weed-enter);
+	}
+}
+@keyframes weed-roll {
+	0% {
+		transform: rotate(0deg);
+	}
+	38% {
+		transform: translateY(-4px) rotate(calc(var(--weed-spin) * 0.48));
+	}
+	73% {
+		transform: translateY(-2px) rotate(calc(var(--weed-spin) * 0.8));
+	}
+	100% {
+		transform: rotate(var(--weed-spin));
+	}
+}
+.walk-postcard {
+	pointer-events: auto;
+	cursor: pointer;
+	left: 33%;
+	top: 78%;
+	width: 28px;
+	height: 24px;
+	transform: translate(-50%, -50%) rotate(-9deg);
+}
+.walk-postcard img {
+	width: clamp(11px, 1.3vw, 18px);
+	border: 1px solid #c4b59c;
+	filter: saturate(0.5) brightness(0.86);
+}
+.walk-postcard:is(:hover, :focus-visible) img {
+	transform: rotate(-5deg);
+}
+.walk-dialog {
+	--postcard-paper: #e8dcbd;
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: min(30rem, calc(100vw - 2rem));
+	max-height: 90svh;
+	padding: clamp(0.75rem, 2vw, 1.25rem);
+	border: 0;
+	color: #423322;
+	background: var(--postcard-paper);
+	background-image: linear-gradient(
+		157deg,
+		#fff7dc55,
+		transparent 25%,
+		#8a61391c 87%,
+		#84603b45
+	);
+	pointer-events: auto;
+	box-shadow:
+		inset 0 0 7px #85664170,
+		0 10px 40px #140c0480;
+}
+.walk-dialog::backdrop {
+	background-color: rgb(18 13 8 / 0.55);
+}
+.postcard-print {
+	border: 1px solid #ae96705c;
+	transform: rotate(-0.45deg);
+	background: #f1e7d1;
+	color: #53412d;
+}
+.postcard-print img {
+	width: 100%;
+}
+.postcard-print figcaption,
+.walk-dialog h2,
+.walk-dialog p,
+.walk-dialog svg text {
+	font-weight: 500;
+}
+.postcard-print figcaption {
+	padding: 0.12em 0.6em 0.23em;
+	font-size: clamp(1.35rem, 4vw, 1.85rem);
+}
+.walk-dialog h2 {
+	font-size: 1.5rem;
+}
+.walk-dialog p {
+	font-size: 1.1rem;
+}
+.walk-dialog svg {
+	width: 100%;
+}
+.walk-card-actions {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 0.65rem;
+}
+.walk-card-actions button {
+	font-size: 0.76rem;
+	padding: 0.2rem 0;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+.walk-dialog button:focus-visible {
+	outline: 1px dashed currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+	.walk-weed[data-weed],
+	.walk-weed[data-weed] img {
+		animation-duration: 0.001s;
+		animation-delay: 0s;
+		animation-play-state: running;
+	}
+}
+
+.home-landscape:has(.eclipse-moon[data-totality]) + .desert-walk {
+	visibility: hidden;
+}
+
+.home-landscape + .desert-walk {
+	opacity: calc(1 - var(--eclipse-coverage, 0));
+}

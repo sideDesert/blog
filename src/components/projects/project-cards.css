@@ -1,0 +1,119 @@
+@media (width < 48rem) {
+	.project-deck {
+		margin-block: 1rem;
+	}
+	.project-card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		min-height: 100%;
+		padding: 0.65rem 1rem 0.8rem;
+		border: 1px solid var(--rule);
+		border-radius: 4px;
+		background: var(--background);
+		box-shadow:
+			1px 2px 0 var(--border),
+			2px 3px 0 var(--rule);
+	}
+	.project-card::before {
+		content: "";
+		position: absolute;
+		inset: 3px;
+		border: 1px dotted var(--border);
+		pointer-events: none;
+	}
+	.project-plate {
+		aspect-ratio: 3 / 2;
+		border-bottom: 1px solid var(--border);
+	}
+	.project-title {
+		margin-top: 0.8rem;
+		font-size: 1.25rem;
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1.2;
+	}
+	.project-summary {
+		display: contents;
+	}
+	.project-description {
+		margin-block: 0.45rem 1rem;
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+	.project-tech {
+		margin-top: auto;
+		padding-top: 0.6rem;
+		border-top: 1px dotted var(--rule);
+		font-size: 0.75rem;
+	}
+	.project-source {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		min-height: 32px;
+		font-size: 0.75rem;
+	}
+	.project-catalogue[data-dragging] {
+		scroll-snap-type: none;
+		cursor: grabbing;
+	}
+	.project-catalogue {
+		--card-width: min(19rem, 85%);
+		touch-action: pan-y pinch-zoom;
+		user-select: none;
+		cursor: grab;
+		display: flex;
+		gap: 0.75rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		padding-block: 0.25rem 0.7rem;
+	}
+	.project-catalogue > li {
+		flex: 0 0 var(--card-width);
+		scroll-snap-align: center;
+		scroll-snap-stop: always;
+	}
+	.project-catalogue > li:first-child {
+		margin-inline-start: calc((100% - var(--card-width)) / 2);
+	}
+	.project-catalogue > li:last-child {
+		margin-inline-end: calc((100% - var(--card-width)) / 2);
+	}
+	.project-controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		margin-top: 0.5rem;
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.project-controls button {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--rule);
+		border-radius: 50%;
+		cursor: pointer;
+	}
+	.project-controls button:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+	.project-card {
+		transition: transform 220ms ease-out;
+	}
+	[data-position="-1"] > .project-card {
+		transform: perspective(650px) rotateY(8deg) scale(0.96);
+	}
+	[data-position="1"] > .project-card {
+		transform: perspective(650px) rotateY(-8deg) scale(0.96);
+	}
+}

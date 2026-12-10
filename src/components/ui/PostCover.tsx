@@ -9,24 +9,23 @@ export function PostCover({
 	className: string;
 	loading?: "lazy";
 }) {
+	if (!coverLight && !cover) return null;
 	return (
-		<>
-			{(coverLight || cover) && (
-				<img
-					alt=""
-					className={`${className} ${coverLight && cover ? "dark:hidden" : ""}`}
-					loading={loading}
-					src={coverLight || cover}
-				/>
-			)}
+		<span className={`post-cover relative block ${className}`}>
+			<img
+				alt=""
+				className={`size-full object-cover ${coverLight && cover ? "dark:hidden" : ""}`}
+				loading={loading}
+				src={coverLight || cover}
+			/>
 			{coverLight && cover && (
 				<img
 					alt=""
-					className={`${className} hidden dark:block`}
+					className="hidden size-full object-cover dark:block"
 					loading={loading}
 					src={cover}
 				/>
 			)}
-		</>
+		</span>
 	);
 }

@@ -5,7 +5,12 @@ import type {
 	TerrainConfig,
 } from "./model";
 import { baseVerticalScale, defaultTerrainRenderSettings } from "./model";
-import { createDotPaths, type SurfaceSeam, terrainFrame } from "./shading";
+import {
+	createDotPaths,
+	type DepthBlock,
+	type SurfaceSeam,
+	terrainFrame,
+} from "./shading";
 
 export const samples = Array.from({ length: 1001 }, (_, index) => index / 10);
 
@@ -103,15 +108,25 @@ export const terrainBand = { top: 10, height: 84 };
 
 type RidgePoint = readonly [number, number];
 
-export function createRidgeArtwork(
-	ridge: readonly [RidgePoint, ...RidgePoint[]],
-) {
-	const lastX = (ridge.at(-1) ?? ridge[0])[0];
+export type RidgeArtwork = {
+	points: readonly [RidgePoint, ...RidgePoint[]];
+	faces: readonly SurfaceSeam[];
+	normalSpan?: number;
+	foothills: readonly DepthBlock[];
+};
+
+export function createRidgeArtwork({
+	points,
+	faces,
+	foothills,
+	normalSpan,
+}: RidgeArtwork) {
+	const lastX = (points.at(-1) ?? points[0])[0];
 	const ridgeAt = (x: number) => {
-		const position = Math.min(lastX, Math.max(ridge[0][0], x * 10));
-		const right = ridge.findIndex(([ridgeX]) => ridgeX >= position);
-		const [rightX, rightY] = ridge[right];
-		const [leftX, leftY] = ridge[Math.max(0, right - 1)];
+		const position = Math.min(lastX, Math.max(points[0][0], x * 10));
+		const right = points.findIndex(([ridgeX]) => ridgeX >= position);
+		const [rightX, rightY] = points[right];
+		const [leftX, leftY] = points[Math.max(0, right - 1)];
 		const fraction =
 			rightX === leftX ? 0 : (position - leftX) / (rightX - leftX);
 		const y = leftY + (rightY - leftY) * fraction;
@@ -123,7 +138,16 @@ export function createRidgeArtwork(
 	const { gridSize, dotSize } = defaultTerrainRenderSettings;
 	return {
 		silhouette: terrainSilhouette(ridgeAt),
-		dotPaths: createDotPaths(ridgeAt, [], [], [], 1, gridSize, dotSize),
+		dotPaths: createDotPaths(
+			ridgeAt,
+			[...foothills],
+			[...faces],
+			[],
+			1,
+			gridSize,
+			dotSize,
+			normalSpan,
+		),
 	};
 }
 

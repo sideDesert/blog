@@ -1,6 +1,29 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./assets/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./assets/fonts/ibm-plex-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -14,13 +37,14 @@
   --desert-sand-highlight: #f0d3af;
   --desert-grass: #286321;
   --desert-wood: #853c29;
-  --desert-fabric: #17616e;
+  --desert-glass: #17616e;
   --desert-metal: #35557d;
   --desert-paper: #d3cbb2;
   --desert-hemp: #835d15;
   --desert-flame: #f8ad53;
   --desert-grass-neutral: #111111;
   --background: #f4f1e9;
+  --page-grain-opacity: 0.06;
   --foreground: #111111;
   --surface: #ece5de;
   --accent: #e7e4dd;
@@ -41,11 +65,12 @@
   --desert-sand-deep: #68432f;
   --desert-grass: #30582a;
   --desert-wood: #b68270;
-  --desert-fabric: #739fa2;
+  --desert-glass: #739fa2;
   --desert-metal: #9eaebd;
   --desert-hemp: #bba477;
   --desert-grass-neutral: #8b8b8b;
   --background: #111111;
+  --page-grain-opacity: 0.0425;
   --foreground: #f4f1e9;
   --surface: #20201f;
   --accent: #2c2c2c;
@@ -63,24 +88,47 @@
 }
 
 .desert-texture {
-  filter: brightness(0);
+  --texture-tone: brightness(0);
+  filter: var(--texture-tone);
 }
 
 .desert-texture[data-colored] {
-  filter: brightness(0.47) sepia(0.75) saturate(1.9) hue-rotate(-8deg);
+  --texture-tone: brightness(0.47) sepia(0.75) saturate(1.9) hue-rotate(-8deg);
 }
 
 .dark .desert-texture {
-  filter: none;
+  --texture-tone: brightness(1);
 }
 
 .dark .desert-texture[data-colored] {
-  filter: sepia(0.75) saturate(1.9) hue-rotate(-8deg);
+  --texture-tone: sepia(0.75) saturate(1.9) hue-rotate(-8deg);
+}
+
+.dark .desert-texture[data-layer="ground"] {
+  filter: var(--texture-tone) drop-shadow(0 0 1.4px color-mix(in srgb, var(--foreground) 65%, transparent));
+}
+
+.light .workshop-scene .terrain-art {
+  opacity: 0.58;
+}
+
+.dark .terrain-art[aria-hidden="true"],
+.dark :is(.home-landscape, .workshop-scene) button[aria-label="Desert colors"] {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--foreground) 48%, transparent));
+}
+
+.dark :is([data-print-plate], .post-cover, .postcard-print)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 39% 31% at 50% 65%, color-mix(in srgb, var(--foreground) 8%, transparent), transparent);
 }
 
 @theme {
   --breakpoint-header-wide: 52rem;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --default-font-family: var(--font-mono);
   --radius-xl: 0.875rem;
 }
 
@@ -106,6 +154,17 @@ body {
   display: flex;
   min-height: 100svh;
   flex-direction: column;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: var(--foreground);
+  mask: url("./assets/print/grain.png") repeat luminance;
+  opacity: var(--page-grain-opacity);
 }
 
 body > main {

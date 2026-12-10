@@ -1,6 +1,46 @@
 import { flameInk, metalInk } from "./materialInk";
 import { fill, stroke } from "./canvasShapes";
 
+function drawTowerLanding(ctx: CanvasRenderingContext2D) {
+	const slope = ctx.createLinearGradient(0, 329, 0, 369);
+	slope.addColorStop(0, "#635546");
+	slope.addColorStop(1, "#33291f00");
+	fill(
+		ctx,
+		"M610 323Q650 320 713 324L742 344Q718 352 708 367Q661 354 619 353L594 343Z",
+		slope,
+	);
+	fill(
+		ctx,
+		"M610 323L628 310L697 310Q712 312 724 324L713 329Q660 333 615 330L604 327Z",
+		"#847464",
+	);
+	stroke(ctx, "M608 326Q653 333 712 328L723 324", "#a48e74", 1.15);
+}
+
+function drawTowerShadows(ctx: CanvasRenderingContext2D) {
+	const shadow = ctx.createLinearGradient(671, 318, 724, 340);
+	shadow.addColorStop(0, "#211c17");
+	shadow.addColorStop(1, "#382d21a0");
+	fill(
+		ctx,
+		"M638 317H668L688 327L662 330L639 321Z M670 316H694L721 329L711 332L691 325L677 321L669 321Z M693 318H701L711 323L703 325Z",
+		shadow,
+	);
+}
+
+function drawTowerTrail(ctx: CanvasRenderingContext2D) {
+	const trail = ctx.createLinearGradient(0, 318, 0, 406);
+	trail.addColorStop(0, "#877762");
+	trail.addColorStop(0.58, "#625545");
+	trail.addColorStop(1, "#41362c00");
+	fill(
+		ctx,
+		"M648 318Q632 333 659 344T702 369Q705 383 678 398L666 406H677Q723 381 709 364Q696 350 666 342Q640 333 652 318Z",
+		trail,
+	);
+}
+
 function drawTowerLattice(ctx: CanvasRenderingContext2D) {
 	const leftLeg = (y: number) => 680.4 - (y - 253) * 0.107;
 	const rightLeg = (y: number) => 682.5 + (y - 253) * 0.108;
@@ -114,6 +154,9 @@ export const radioTowerDither = [
 
 export const radioTowerLayers = (
 	[
+		["tower-landing", "Level ground under the tower", drawTowerLanding],
+		["tower-trail", "Trail to the tower shelter", drawTowerTrail],
+		["tower-shadows", "Tower and shelter shadows", drawTowerShadows],
 		[
 			"tower-foundation",
 			"Tower foundation",

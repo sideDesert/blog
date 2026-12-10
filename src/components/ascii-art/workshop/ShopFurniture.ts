@@ -45,11 +45,15 @@ export const shelfFrameLayers = furnitureLayers("Shelf frame", [
 function drawBenchTop(ctx: CanvasRenderingContext2D) {
 	const wood = ctx.createLinearGradient(394, 385, 530, 382);
 	wood.addColorStop(0, woodInk("#625442"));
-	wood.addColorStop(0.4, woodInk("#786751"));
-	wood.addColorStop(0.74, woodInk("#81705a"));
+	wood.addColorStop(0.4, woodInk(118));
+	wood.addColorStop(0.74, woodInk(125));
 	wood.addColorStop(1, woodInk("#6e5e4c"));
 	fill(ctx, "M394 382.5h134v4.5H394Z", wood);
-	fill(ctx, "M394 382.5l5-3h128l1 3Z", woodInk("#786851"));
+	const top = ctx.createLinearGradient(394, 381, 528, 381);
+	top.addColorStop(0, woodInk(106));
+	top.addColorStop(0.58, woodInk(169));
+	top.addColorStop(1, woodInk(121));
+	fill(ctx, "M394 382.5l5-3h128l1 3Z", top);
 	fill(ctx, "M394 387h134v1.2H394Z", woodInk("#362d23"));
 	for (const [x, width] of [
 		[399, 7],

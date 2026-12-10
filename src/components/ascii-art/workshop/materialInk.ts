@@ -1,6 +1,7 @@
 const chroma = {
 	wood: [29, -8, -3],
-	fabric: [-29, 7, 15],
+	fabric: [0, 0, 0],
+	glass: [-29, 7, 15],
 	metal: [-13, -1, 49],
 	paper: [0, 1, -10],
 	hemp: [-2, 4, -35],
@@ -32,13 +33,14 @@ export function materialInk(material: Material, source: string | number) {
 
 // The source hue identifies the material while luminance controls the dither.
 export function materialAt(red: number, green: number, blue: number) {
+	if (red === green && green === blue) return "fabric";
 	const warmth = red - green;
 	const coolness = blue - green;
 	if (coolness > 0 && (warmth > 47 || (red >= 250 && warmth > 20)))
 		return "flame";
 	if (warmth > 22 && coolness > 0) return "wood";
 	if (coolness > 22 && warmth < 5) return "metal";
-	if (warmth < -13 && coolness > 2) return "fabric";
+	if (warmth < -13 && coolness > 2) return "glass";
 	if (warmth < -2 && warmth > -13 && coolness < -24) return "hemp";
 	if (Math.abs(warmth) <= 2 && coolness < -6 && coolness > -18) return "paper";
 	if (warmth < -3 && coolness < -3) return "grass";
@@ -47,6 +49,7 @@ export function materialAt(red: number, green: number, blue: number) {
 
 export const woodInk = materialInk.bind(null, "wood");
 export const fabricInk = materialInk.bind(null, "fabric");
+export const glassInk = materialInk.bind(null, "glass");
 export const metalInk = materialInk.bind(null, "metal");
 export const paperInk = materialInk.bind(null, "paper");
 export const hempInk = materialInk.bind(null, "hemp");

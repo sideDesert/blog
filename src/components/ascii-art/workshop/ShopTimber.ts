@@ -5,9 +5,22 @@ type Paint = (ctx: CanvasRenderingContext2D) => void;
 
 function timberLayers<Id extends string>(
 	group: string,
-	parts: readonly (readonly [id: Id, label: string, draw: Paint])[],
+	parts: readonly (readonly [
+		id: Id,
+		label: string,
+		draw: Paint,
+		paperFace?: string,
+		daylight?: Paint,
+	])[],
 ) {
-	return parts.map(([id, label, draw]) => ({ id, label, group, draw }));
+	return parts.map(([id, label, draw, paperFace, daylight]) => ({
+		id,
+		label,
+		group,
+		draw,
+		paperFace,
+		daylight,
+	}));
 }
 
 function shadedFace(
@@ -59,14 +72,22 @@ function framePost(
 	};
 }
 
+const interior = "M330 307l45-25 178 33v94l-222 1Z";
+
 const frameLayers = timberLayers("Shop frame", [
 	[
 		"shop-interior",
 		"Shop interior shade",
-		shadedFace("M330 307l45-25 178 33v94l-222 1Z", 303, 416, [
+		shadedFace(interior, 303, 416, [
 			[0, woodInk("#151311")],
 			[0.8, woodInk("#191612")],
 			[1, woodInk("#1c1814")],
+		]),
+		interior,
+		shadedFace(interior, 300, 412, [
+			[0, woodInk(71)],
+			[0.35, woodInk(53)],
+			[1, woodInk(28)],
 		]),
 	],
 	[
@@ -92,17 +113,17 @@ const frameLayers = timberLayers("Shop frame", [
 	[
 		"shop-west-post",
 		"Shop west post",
-		framePost(330, 307, 406, 3.8, woodInk("#4e4235")),
+		framePost(330, 307, 406, 3.8, woodInk(113)),
 	],
 	[
 		"shop-center-post",
 		"Shop center post",
-		framePost(379.8, 285, 409, 5.8, woodInk("#7b6c57")),
+		framePost(379.8, 285, 409, 5.8, woodInk(155)),
 	],
 	[
 		"shop-east-post",
 		"Shop east post",
-		framePost(547, 314, 408, 5, woodInk("#70614d")),
+		framePost(547, 314, 408, 5, woodInk(138)),
 	],
 ]);
 
@@ -119,11 +140,17 @@ const roofLayers = timberLayers("Shop roof", [
 	[
 		"shop-roof-face",
 		"Weathered roof face",
-		shadedFace("M320 307l53-24 189 30-186-10Z", 283, 314, [
-			[0, woodInk("#958370")],
-			[0.48, woodInk("#706151")],
-			[1, woodInk("#463b30")],
-		]),
+		(ctx) => {
+			const roof = ctx.createLinearGradient(373, 283, 370, 303);
+			roof.addColorStop(0, woodInk(175));
+			roof.addColorStop(0.52, woodInk(146));
+			roof.addColorStop(1, woodInk(102));
+			fill(ctx, "M373 283l189 30-186-10Z", roof);
+			const westFace = ctx.createLinearGradient(373, 283, 376, 303);
+			westFace.addColorStop(0, woodInk(134));
+			westFace.addColorStop(1, woodInk(80));
+			fill(ctx, "M320 307l53-24 3 20Z", westFace);
+		},
 	],
 	[
 		"shop-roof-soffit",
@@ -235,15 +262,18 @@ function leanToBrace(path: string): Paint {
 	return (ctx) => fill(ctx, path, woodInk("#594c3d"));
 }
 
+const leanToInterior = "M218 344l48-15 39-1v73l-86 2Z";
+
 const leanToLayers = timberLayers("Lean-to frame", [
 	[
 		"lean-to-interior",
 		"Lean-to interior shade",
-		shadedFace("M218 344l48-15 39-1v73l-86 2Z", 329, 404, [
+		shadedFace(leanToInterior, 329, 404, [
 			[0, woodInk("#171410")],
 			[0.75, woodInk("#181411c0")],
 			[1, woodInk("#15121080")],
 		]),
+		leanToInterior,
 	],
 	[
 		"lean-to-upper-rafter",

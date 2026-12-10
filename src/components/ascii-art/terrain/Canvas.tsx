@@ -41,7 +41,7 @@ export function TerrainArtwork({
 			role={decorative ? undefined : "img"}
 			aria-label={decorative ? undefined : "Terrain artwork"}
 			aria-hidden={decorative || undefined}
-			className="absolute inset-0 block h-full w-full"
+			className="terrain-art absolute inset-0 block h-full w-full"
 			viewBox={`0 ${terrainFrame.top} ${terrainFrame.width} ${terrainFrame.height}`}
 			preserveAspectRatio="none"
 			style={{ aspectRatio: terrainFrame.aspectRatio }}
@@ -50,7 +50,7 @@ export function TerrainArtwork({
 				<>
 					<defs>
 						<clipPath id={clipId}>
-							<polygon points={scene.silhouette} />
+							<polygon data-ridgeline="" points={scene.silhouette} />
 						</clipPath>
 						<linearGradient
 							id={gradientId}
@@ -85,7 +85,11 @@ export function TerrainArtwork({
 					</g>
 				</>
 			) : (
-				<polygon points={scene.silhouette} fill="currentColor" />
+				<polygon
+					data-ridgeline=""
+					points={scene.silhouette}
+					fill="currentColor"
+				/>
 			)}
 
 			{children}

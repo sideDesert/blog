@@ -120,11 +120,11 @@ function drawTentShadow(ctx: CanvasRenderingContext2D) {
 
 const tentFly = "M394 313l85 7 51 61-79 17Z";
 
-function drawTentFly(ctx: CanvasRenderingContext2D) {
+function drawTentFly(ctx: CanvasRenderingContext2D, sunlit = false) {
 	const canvas = ctx.createLinearGradient(469, 315, 442, 400);
-	canvas.addColorStop(0, fabricInk("#352c24"));
-	canvas.addColorStop(0.63, fabricInk("#554637"));
-	canvas.addColorStop(1, fabricInk("#80684f"));
+	canvas.addColorStop(0, fabricInk(sunlit ? 17 : "#352c24"));
+	canvas.addColorStop(0.63, fabricInk(sunlit ? 33 : "#554637"));
+	canvas.addColorStop(1, fabricInk(sunlit ? 64 : "#80684f"));
 	fill(ctx, tentFly, canvas);
 }
 
@@ -158,12 +158,12 @@ function drawTentFront(ctx: CanvasRenderingContext2D) {
 	fill(ctx, "M336 394l58-81 57 85Z", front);
 }
 
-function drawTentDoor(ctx: CanvasRenderingContext2D) {
-	fill(ctx, "M363 391l31-72 34 75Z", fabricInk("#231b15"));
+function drawTentDoor(ctx: CanvasRenderingContext2D, sunlit = false) {
+	fill(ctx, "M363 391l31-72 34 75Z", fabricInk(sunlit ? 168 : "#231b15"));
 	fill(
 		ctx,
 		"M394 320l7 11 31 64-7-1-22-43-9-23-27 64-7-.5Z",
-		fabricInk("#9d8465"),
+		fabricInk(sunlit ? 36 : "#9d8465"),
 	);
 }
 
@@ -310,7 +310,14 @@ export const campsiteLayers = [
 		group: "Tent",
 		draw: drawTentShadow,
 	},
-	{ id: "tent-fly", label: "Tent fly", group: "Tent", draw: drawTentFly },
+	{
+		id: "tent-fly",
+		label: "Tent fly",
+		group: "Tent",
+		draw: (ctx: CanvasRenderingContext2D) => drawTentFly(ctx),
+		daylight: (ctx: CanvasRenderingContext2D, dither: boolean) =>
+			drawTentFly(ctx, dither),
+	},
 	{
 		id: "tent-folds",
 		label: "Tent fabric folds",
@@ -327,7 +334,9 @@ export const campsiteLayers = [
 		id: "tent-door",
 		label: "Tent entrance",
 		group: "Tent",
-		draw: drawTentDoor,
+		draw: (ctx: CanvasRenderingContext2D) => drawTentDoor(ctx),
+		daylight: (ctx: CanvasRenderingContext2D, dither: boolean) =>
+			drawTentDoor(ctx, dither),
 	},
 	{
 		id: "tent-threshold",

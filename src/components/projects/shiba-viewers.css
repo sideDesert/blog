@@ -1,0 +1,104 @@
+.shiba-viewers {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	container-type: inline-size;
+}
+
+.shiba-window {
+	position: relative;
+	display: block;
+	width: 32%;
+	aspect-ratio: 1.02;
+	max-height: 100%;
+	overflow: hidden;
+	border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+	border-radius: 2px;
+	background: var(--background);
+}
+
+.shiba-window::before {
+	position: absolute;
+	inset: 0 0 auto;
+	height: max(4px, 10%);
+	border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+	background:
+		radial-gradient(circle at center, currentColor 0.6px, transparent 1px) left
+		2px center / 3px 3px repeat-x;
+	mask-image:
+		linear-gradient(to right, black 11px, transparent 11px),
+		linear-gradient(black, black);
+	mask-size:
+		100% 100%,
+		100% 1px;
+	mask-position: center, bottom;
+	mask-repeat: no-repeat;
+	content: "";
+}
+
+.shiba-portrait {
+	position: absolute;
+	inset: max(5px, 12%) 0 -3%;
+	display: grid;
+	place-items: end center;
+}
+
+.shiba-neck,
+.shiba-head {
+	position: absolute;
+	width: 90%;
+	height: 100%;
+	background: var(--dog-poses) var(--pose, 0%) 100% / 300% 100% no-repeat;
+	transform-origin: 50% 87%;
+}
+
+.shiba-neck {
+	mask-image: linear-gradient(transparent 62%, black 83%);
+	transform: translateX(var(--shoulders, 0%)) scaleX(var(--facing, 1));
+}
+
+.shiba-head {
+	mask-image: linear-gradient(black 73%, transparent 93%);
+	transform: translate(var(--lean, 0%), var(--lift, 0%))
+		rotate(var(--tilt, 0deg)) scaleX(var(--facing, 1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.shiba-portrait {
+		transform-origin: 50% 100%;
+		animation: shiba-breathe 3.4s ease-in-out infinite alternate;
+	}
+	.shiba-window:nth-child(2) .shiba-portrait {
+		animation-delay: 17ms;
+	}
+	.shiba-window:nth-child(3) .shiba-portrait {
+		animation-delay: 34ms;
+	}
+	@keyframes shiba-breathe {
+		to {
+			transform: scale(1.01, 1.025);
+		}
+	}
+}
+
+@container (max-width: 110px) {
+	.shiba-window {
+		position: absolute;
+		top: 0;
+		width: 44%;
+	}
+	.shiba-window:first-child {
+		left: 0;
+	}
+	.shiba-window:nth-child(2) {
+		right: 0;
+	}
+	.shiba-window:last-child {
+		bottom: 0;
+		left: 25%;
+		top: auto;
+		width: 50%;
+	}
+}

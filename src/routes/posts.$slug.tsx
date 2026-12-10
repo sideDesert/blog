@@ -1,8 +1,9 @@
+import { posts } from "virtual:posts";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { EssayFold } from "#/components/eggs/FieldNotebook";
 import { Button } from "#/components/ui/button";
 import { PostCover } from "#/components/ui/PostCover";
 import { pageHead, siteDescription } from "#/lib/pageHead";
-import { posts } from "virtual:posts";
 import "./post.css";
 
 export const Route = createFileRoute("/posts/$slug")({
@@ -57,6 +58,7 @@ function Post() {
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: The compiler escapes content and skips raw HTML.
 					dangerouslySetInnerHTML={{ __html: post.html }}
 				/>
+				<EssayFold slug={post.slug} />
 			</article>
 		</main>
 	);

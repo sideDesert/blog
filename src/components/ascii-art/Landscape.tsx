@@ -1,10 +1,11 @@
-import { useAppearance } from "#/lib/appearance";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useAppearance } from "#/lib/appearance";
 import { readStudioSave } from "#/lib/studioStorage";
 import { DesertCelestial } from "./DesertCelestial";
 import DesertTexture from "./DesertTexture";
 import Ground from "./Ground";
 import { NightStars } from "./NightStars";
+import { RidgeSurvey } from "./RidgeSurvey";
 import type { SunCircles } from "./Sun";
 import type { SunPalettes } from "./sun/palette";
 import { TerrainArtwork } from "./terrain/Canvas";
@@ -14,8 +15,15 @@ import {
 	defaultTerrainRenderSettings,
 } from "./terrain/model";
 import { useDesertMotion } from "./useDesertMotion";
+import "./home-discoveries.css";
 
-function PublishedTerrain({ color }: { color: boolean }) {
+function PublishedTerrain({
+	color,
+	survey,
+}: {
+	color: boolean;
+	survey: boolean;
+}) {
 	const [config, setConfig] = useState(createInitialConfig);
 
 	useEffect(() => {
@@ -28,7 +36,12 @@ function PublishedTerrain({ color }: { color: boolean }) {
 		[config],
 	);
 
-	return <TerrainArtwork scene={scene} color={color} decorative />;
+	return (
+		<>
+			<TerrainArtwork scene={scene} color={color} decorative />
+			{survey && <RidgeSurvey scene={scene} />}
+		</>
+	);
 }
 
 export default function Landscape({
@@ -45,7 +58,7 @@ export default function Landscape({
 
 	return (
 		<div
-			className="@container relative aspect-[2/1] w-full overflow-hidden bg-background min-[56rem]:h-full min-[56rem]:aspect-auto [--ground-depth:calc(19%+1.33cqw)]"
+			className="home-landscape @container relative aspect-[2/1] w-full overflow-hidden bg-background min-[56rem]:h-full min-[56rem]:aspect-auto [--ground-depth:calc(19%+1.33cqw)]"
 			data-color={colorEnabled}
 			data-desert-motion={motion}
 		>
@@ -55,13 +68,13 @@ export default function Landscape({
 			>
 				<DesertTexture layer="sky" color={colorEnabled} />
 				<NightStars />
-				<div className="absolute inset-x-0 bottom-[calc(var(--ground-depth)-6.75cqw)] h-[calc(55%+11.78cqw)]">
-					{renderTerrain ? (
-						renderTerrain(colorEnabled)
-					) : (
-						<PublishedTerrain color={colorEnabled} />
-					)}
-				</div>
+			</div>
+			<div className="home-ridge absolute inset-x-0 bottom-[calc(var(--ground-depth)-6.75cqw)] h-[calc(55%+11.78cqw)]">
+				{renderTerrain ? (
+					renderTerrain(colorEnabled)
+				) : (
+					<PublishedTerrain color={colorEnabled} survey={studioShortcut} />
+				)}
 			</div>
 			<Ground color={colorEnabled} studioShortcut={studioShortcut} />
 
@@ -70,6 +83,7 @@ export default function Landscape({
 				motion={motion}
 				color={colorEnabled}
 				onToggleColor={toggleColor}
+				eclipse={studioShortcut}
 				{...sun}
 			/>
 		</div>

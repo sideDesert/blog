@@ -9,6 +9,10 @@ import Header from "../components/Header";
 
 import appCss from "../styles.css?url";
 
+if (import.meta.env.DEV && typeof window !== "undefined") {
+  void import("../lib/printStudy");
+}
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -28,7 +32,14 @@ export const Route = createRootRoute({
         rel: "icon",
         type: "image/png",
         sizes: "128x128",
-        href: `${import.meta.env.BASE_URL}favicon.png`,
+        href: `${import.meta.env.BASE_URL}favicon.png?v=cactus`,
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "128x128",
+        media: "(prefers-color-scheme: dark)",
+        href: `${import.meta.env.BASE_URL}favicon-dark.png`,
       },
       {
         rel: "stylesheet",

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import Cactus from "./cactus";
 import DesertTexture from "./DesertTexture";
 import Grass from "./Grass";
+import { SandLizard } from "./SandLizard";
 
 // Depth runs from the horizon (0) to the foreground edge (100).
 const plants = [
@@ -30,13 +31,14 @@ export default function Ground({
 	studioShortcut: boolean;
 }) {
 	return (
-		<div className="absolute inset-x-0 bottom-0 h-[var(--ground-depth)]">
+		<div className="desert-ground absolute inset-x-0 bottom-0 h-[var(--ground-depth)]">
 			<DesertTexture layer="ground" color={color} />
+			{studioShortcut && <SandLizard />}
 			{plants.map((plant) => (
 				<div
 					key={plant.x}
 					className={[
-						"absolute -translate-x-1/2 -translate-y-full",
+						"pointer-events-none absolute -translate-x-1/2 -translate-y-full",
 						plant.kind === "cactus" ? cactusClasses : "",
 						plant.kind === "cactus" && plant.distant
 							? "[--cactus-width-scale:0.86]"
@@ -63,8 +65,11 @@ export default function Ground({
 							/>
 							{plant.distant && studioShortcut && (
 								<Link
-									to="/studio"
-									className="absolute inset-0 z-10 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+									to="/"
+									data-open-playground
+									search={{ playground: true }}
+									resetScroll={false}
+									className="pointer-events-auto absolute inset-0 z-10 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground"
 									aria-label="Open the desert playground studio"
 									title="Desert playground studio"
 								/>

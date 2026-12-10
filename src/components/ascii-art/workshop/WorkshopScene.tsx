@@ -14,6 +14,7 @@ import {
 	workshopHeight,
 	workshopWidth,
 } from "./ditherCanvas";
+import { AnsweringBeacon } from "./AnsweringBeacon";
 import { DustGlyphs, settleDust, stirDust } from "./DustGlyphs";
 import { createPatch, paintWorkshop } from "./paintScene";
 import type { CanvasLayer } from "./sceneLayer";
@@ -39,7 +40,6 @@ export function WorkshopScene({
 	const drawBeacon = useRef<((brightness: number) => void) | undefined>(
 		undefined,
 	);
-	const beaconTimer = useRef<number | undefined>(undefined);
 	const { theme, colorEnabled, toggleColor } = useAppearance();
 	const daylight = theme === "light";
 	const motion = useDesertMotion();
@@ -102,6 +102,12 @@ export function WorkshopScene({
 		const ditherPaint: DitherPaint | undefined = dither
 			? {
 					daylight,
+					backgroundColor: getComputedStyle(ctx.canvas)
+						.getPropertyValue("--background")
+						.trim(),
+					solidForeground: Boolean(
+						(daylight && ridge) || scene.solidForeground,
+					),
 					paperFaces: daylight
 						? canvasLayers.flatMap(({ paperFace }) =>
 								paperFace ? [paperFace] : [],
@@ -110,10 +116,7 @@ export function WorkshopScene({
 					palette: colorEnabled
 						? readDesertInks(ctx.canvas, !daylight)
 						: undefined,
-					nightInks:
-						!daylight && !colorEnabled
-							? readMonochromeNightInks(ctx.canvas)
-							: undefined,
+					nightInks: daylight ? undefined : readMonochromeNightInks(ctx.canvas),
 					detail:
 						scene.detail === "layers"
 							? [
@@ -172,11 +175,10 @@ export function WorkshopScene({
 			let lastPaint: number | undefined;
 			let seconds = 0;
 			let flickerAt = 5 + Math.random() * 2;
-			let flickerStarted = -Infinity;
-			let brightness = 1;
+			let flickerStarted = 0;
+			let brightness = lampFlicker[0];
 			const amountFor = (layer: CanvasLayer) =>
 				layer.brightness ? brightness : seconds;
-			// Use the same compositing path for the first and subsequent steady frames.
 			lamp?.(amountFor);
 
 			function animate(timestamp: number) {
@@ -214,6 +216,10 @@ export function WorkshopScene({
 			return () => {
 				visibility?.disconnect();
 				if (frameId !== undefined) cancelAnimationFrame(frameId);
+				if (brightness !== 1) {
+					brightness = 1;
+					lamp?.(amountFor);
+				}
 			};
 		}
 
@@ -235,7 +241,6 @@ export function WorkshopScene({
 			cancelStart?.();
 			stopMotion?.();
 			preference.removeEventListener("change", syncMotion);
-			window.clearTimeout(beaconTimer.current);
 			drawBeacon.current = undefined;
 		};
 	}, [
@@ -245,33 +250,9 @@ export function WorkshopScene({
 		daylight,
 		scene,
 		beaconRegion,
+		ridge,
 		rasterScale,
 	]);
-
-	function blinkBeacon() {
-		window.clearTimeout(beaconTimer.current);
-		if (!motion) {
-			drawBeacon.current?.(2);
-			beaconTimer.current = window.setTimeout(
-				() => drawBeacon.current?.(1),
-				600,
-			);
-			return;
-		}
-		const flashes = 2 + Number(Math.random() >= 0.5);
-		let phase = 0;
-		function next() {
-			if (phase === 2 * flashes) {
-				drawBeacon.current?.(1);
-				return;
-			}
-			const isLit = phase % 2 === 1;
-			drawBeacon.current?.(isLit ? 2 : 0);
-			phase++;
-			beaconTimer.current = window.setTimeout(next, isLit ? 250 : 200);
-		}
-		next();
-	}
 
 	return (
 		<div
@@ -293,7 +274,7 @@ export function WorkshopScene({
 							role="img"
 							key="canvas"
 							aria-label={(daylight && scene.daylightLabel) || scene.label}
-							className={`relative block h-full w-full ${!colorEnabled && (dither ? "not-dark:[image-rendering:pixelated]" : "grayscale")}`}
+							className={`relative block h-full w-full ${!colorEnabled && !dither ? "grayscale" : ""}`}
 						/>
 					) : null;
 				}
@@ -380,12 +361,9 @@ export function WorkshopScene({
 				return null;
 			})}
 			{beaconRegion && (
-				<button
-					type="button"
-					aria-label="Blink the radio tower beacon"
-					title="Blink the radio tower beacon"
-					className="absolute top-[55.5%] left-[68.1%] h-[21%] min-h-8 w-[5%] min-w-8 -translate-1/2 cursor-pointer rounded-sm focus-visible:outline-1 focus-visible:outline-offset-1"
-					onClick={blinkBeacon}
+				<AnsweringBeacon
+					motion={motion}
+					lightTower={(brightness) => drawBeacon.current?.(brightness)}
 				/>
 			)}
 		</div>

@@ -1,0 +1,332 @@
+.field-notebook-trigger,
+.tent-puppet-trigger {
+	outline: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.field-notebook-trigger::before,
+.tent-puppet-trigger::before {
+	content: "";
+	position: absolute;
+	inset: -4px 0;
+}
+
+.notebook-focus,
+.puppet-focus {
+	opacity: 0;
+}
+.field-notebook-trigger:focus-visible .notebook-focus,
+.tent-puppet-trigger:focus-visible .puppet-focus {
+	opacity: 0.85;
+}
+
+.field-notebook-corner {
+	transform-box: fill-box;
+	transform-origin: top right;
+	opacity: 0.5;
+	transform: scale(0.7);
+}
+.field-notebook-corner[data-folded="true"],
+.field-notebook-trigger:is(:hover, :focus-visible) .field-notebook-corner {
+	opacity: 0.9;
+	transform: scale(1.1);
+}
+
+.field-notebook-dialog {
+	margin: auto;
+	padding: 0.6rem;
+	border: 0;
+	width: min(32rem, 96vw);
+	background: transparent;
+	overflow: auto;
+	color-scheme: light;
+	color: #40372b;
+}
+.field-notebook-dialog::backdrop {
+	background: rgb(20 17 14 / 0.43);
+}
+.field-note-paper {
+	position: relative;
+	padding: clamp(2.5rem, 8vw, 3.85rem) clamp(2rem, 9vw, 3.9rem) 4.4rem;
+	font-size: 1.5rem;
+	line-height: 1.1;
+	background:
+		url("../../assets/notebook/field-paper.webp") center / 100% 100% no-repeat;
+	filter: drop-shadow(1px 4px 3px #1c170c4d);
+}
+.field-note-paper button:focus-visible,
+.field-note-paper a:focus-visible {
+	outline: 2px dotted #564536;
+	outline-offset: 2px;
+}
+.field-note-paper button {
+	color: inherit;
+}
+.field-note-close {
+	position: absolute;
+	top: 0.95rem;
+	right: 0.95rem;
+	width: 2.5rem;
+	height: 2.5rem;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+}
+.field-note-close svg {
+	width: 13px;
+}
+.field-note-title {
+	width: fit-content;
+	position: relative;
+	font-size: clamp(1.35rem, 5vw, 2rem);
+	line-height: 1;
+	transform: rotate(-2deg);
+}
+.field-note-title::after {
+	content: "";
+	display: block;
+	border-bottom: 1px solid #66533ca6;
+	height: 3px;
+	border-radius: 50%;
+	transform: rotate(0.7deg);
+}
+.field-note-caption {
+	font-size: 1.13rem;
+	color: #665746;
+	margin: 0.4rem 0 1.2rem 2px;
+}
+.field-note-hand {
+	font-size: clamp(1rem, 3.5vw, 1.3rem);
+	line-height: 1.24;
+	transform: rotate(-0.65deg);
+}
+.field-note-hand del {
+	text-decoration: line-through;
+	text-decoration-color: #715b49;
+	text-decoration-thickness: 1.5px;
+}
+.field-note-hand ins {
+	color: #523f2d;
+	text-decoration: underline;
+	white-space: nowrap;
+	text-decoration-style: wavy;
+	text-decoration-thickness: 0.8px;
+	text-underline-offset: 0.1em;
+}
+.field-note-paper > button {
+	position: absolute;
+	right: 0.65rem;
+	bottom: 0.55rem;
+	width: 2.8rem;
+	height: 2.8rem;
+}
+.field-note-paper > button svg {
+	opacity: 0;
+}
+.field-note-paper > button[aria-pressed="true"] svg,
+.field-note-paper > button:focus-visible svg {
+	opacity: 0.7;
+}
+.field-note-paper > button:focus-visible,
+.field-note-close:focus-visible {
+	outline: none;
+}
+.field-note-close:focus-visible::after {
+	content: "";
+	position: absolute;
+	inset: 8px 7px;
+	border: 1px dashed #665445;
+	border-radius: 47% 51% 49% 45%;
+	transform: rotate(-12deg);
+}
+
+.field-note-paper > a {
+	font-size: 1.1rem;
+}
+
+.puppet-lantern {
+	opacity: 0.38;
+}
+.dark .puppet-lantern {
+	opacity: 0.64;
+}
+.puppet-rabbit,
+.puppet-coyote {
+	opacity: 0.87;
+	filter: grayscale(0.86) blur(0.45px);
+}
+.puppet-rabbit.ducking {
+	transform: translate(-3px, 16px) rotate(-6deg);
+	transform-origin: 456px 395px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.field-notebook-corner {
+		transition:
+			transform 0.25s ease-out,
+			opacity 0.25s;
+	}
+	.field-notebook-trigger:not(:hover, :focus-visible)
+		.field-notebook-corner[data-folded="false"] {
+		animation: field-page-lift 7s ease-in-out infinite;
+	}
+	.puppet-rabbit {
+		animation: puppet-rise 0.4s ease-out both;
+		transition: transform 0.28s ease-in-out 0.14s;
+	}
+	.rabbit-wrist {
+		transform-origin: 129px 213px;
+		animation: rabbit-look 3.6s ease-in-out infinite;
+	}
+	.rabbit-index {
+		transform-origin: 170px 85px;
+		animation: rabbit-listen 3.6s ease-in-out infinite;
+	}
+	.rabbit-middle {
+		transform-origin: 187px 85px;
+		animation: rabbit-listen 3.6s -0.15s ease-in-out reverse infinite;
+	}
+	.puppet-rabbit.ducking {
+		animation: none;
+	}
+	.ducking .rabbit-wrist {
+		animation: rabbit-peek 4s ease-in-out infinite;
+	}
+	.ducking .rabbit-index {
+		animation: rabbit-flinch 4s ease-in-out infinite;
+	}
+	.ducking .rabbit-middle {
+		animation: rabbit-flinch 4s -0.09s ease-in-out infinite;
+	}
+	.puppet-coyote {
+		animation: puppet-snap 0.58s ease-out both;
+		transform-origin: 512px 387px;
+	}
+	.coyote-wrist {
+		transform-origin: 224px 219px;
+		animation: coyote-stalk 4s ease-in-out infinite;
+	}
+	.coyote-thumb {
+		transform-origin: 125px 146px;
+		animation: coyote-bite 4s ease-in-out infinite;
+	}
+}
+@keyframes field-page-lift {
+	0%,
+	60%,
+	100% {
+		transform: scale(0.7);
+	}
+	77% {
+		transform: scale(0.95) skewY(-5deg);
+	}
+}
+@keyframes puppet-rise {
+	from {
+		translate: -4px 28px;
+	}
+	to {
+		translate: 0 0;
+	}
+}
+@keyframes puppet-snap {
+	0% {
+		transform: translate(14px, 25px) rotate(12deg);
+	}
+	64% {
+		transform: translate(-3px, -2px) rotate(-5deg);
+	}
+	100% {
+		transform: none;
+	}
+}
+
+@keyframes rabbit-look {
+	0%,
+	16%,
+	100% {
+		transform: rotate(-5deg);
+	}
+	33%,
+	44% {
+		transform: translate(3px, -4px) rotate(8deg);
+	}
+	65% {
+		transform: rotate(2deg);
+	}
+	79% {
+		transform: translate(-4px, 5px) rotate(-8deg);
+	}
+}
+@keyframes rabbit-listen {
+	0%,
+	18%,
+	60%,
+	100% {
+		transform: rotate(-4deg);
+	}
+	29% {
+		transform: rotate(-32deg);
+	}
+	39% {
+		transform: rotate(5deg);
+	}
+	48% {
+		transform: rotate(-15deg);
+	}
+}
+@keyframes rabbit-peek {
+	0%,
+	47%,
+	69%,
+	100% {
+		transform: rotate(-9deg);
+	}
+	24%,
+	35%,
+	84% {
+		transform: translate(1px, -17px) rotate(4deg);
+	}
+}
+@keyframes rabbit-flinch {
+	0%,
+	53%,
+	100% {
+		transform: rotate(-33deg);
+	}
+	28%,
+	37%,
+	82% {
+		transform: rotate(-3deg);
+	}
+}
+@keyframes coyote-stalk {
+	0%,
+	41%,
+	100% {
+		transform: rotate(6deg);
+	}
+	50%,
+	62% {
+		transform: translate(-7px, 2px) rotate(-9deg);
+	}
+	77% {
+		transform: rotate(1deg);
+	}
+}
+@keyframes coyote-bite {
+	0%,
+	40%,
+	79%,
+	100% {
+		transform: rotate(7deg);
+	}
+	13%,
+	53%,
+	65% {
+		transform: rotate(22deg);
+	}
+	20%,
+	58% {
+		transform: rotate(-9deg);
+	}
+}

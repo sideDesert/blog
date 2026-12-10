@@ -3,6 +3,8 @@ import { Mail } from "lucide-react";
 import { scenes } from "#/components/ascii-art/workshop/scenes";
 import { WorkshopScene } from "#/components/ascii-art/workshop/WorkshopScene";
 import { DesertAudio } from "#/components/audio/DesertAudio";
+import { WalkScenery } from "#/components/eggs/DesertWalk";
+import { TentPuppets } from "#/components/eggs/TentPuppets";
 import { GitHubLogo, LinkedInLogo, XLogo } from "#/components/SocialIcons";
 import { desertMain } from "#/components/ui/desert-layout";
 import { pageHead } from "#/lib/pageHead";
@@ -45,7 +47,7 @@ function About() {
 		<main className={desertMain}>
 			<header className="grid items-center gap-4 pt-6 md:grid-cols-[1.1fr_1fr] md:gap-[5%] md:py-9">
 				<div>
-					<h1 className="text-[clamp(2rem,3vw,2.75rem)] leading-tight font-semibold tracking-tight">
+					<h1 className="text-[clamp(1.375rem,2vw,1.625rem)] leading-tight font-semibold tracking-tight">
 						Siddarth Saha
 					</h1>
 					<p className="mt-4 max-w-[48ch] text-base leading-relaxed md:text-xl">
@@ -71,8 +73,10 @@ function About() {
 					</div>
 				</div>
 				<div className="relative">
-					<div className="h-32 w-full overflow-hidden md:h-auto md:aspect-[2.15] md:mask-l-from-85% [&>.workshop-scene]:h-full">
+					<div className="relative h-32 w-full overflow-hidden md:h-auto md:aspect-[2.15] md:mask-l-from-85% [&>.workshop-scene]:h-full">
 						<WorkshopScene scene={scenes.about.public} />
+						<TentPuppets />
+						<WalkScenery page="about" />
 					</div>
 					<div className="absolute top-0 right-0">
 						<DesertAudio />

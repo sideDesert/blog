@@ -5,13 +5,18 @@ import {
   desertRow,
 } from "#/components/ui/desert-layout";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { WalkScenery } from "#/components/eggs/DesertWalk";
 import Landscape from "#/components/ascii-art/Landscape";
 import { DesertPageIntro } from "#/components/ui/DesertPageIntro";
 import { posts } from "virtual:posts";
 
+const StudioEditor = lazy(() => import("#/components/playground/StudioEditor"));
+
 export const Route = createFileRoute("/")({
   component: Home,
+  validateSearch: (input): { playground?: true } =>
+    input.playground === true || input.playground === "true" ? { playground: true } : {},
   loader: () => posts.slice(0, 2),
   head: () => pageHead("/", "sideDesert | Siddarth Saha", siteDescription),
 });
@@ -105,6 +110,15 @@ function LatestPosts() {
 }
 
 function Home() {
+  const { playground = false } = Route.useSearch();
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (wasEditing.current && !playground) {
+      document.querySelector<HTMLAnchorElement>("[data-open-playground]")?.focus({ preventScroll: true });
+    }
+    wasEditing.current = playground;
+  }, [playground]);
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   const [desertQuote, setDesertQuote] = useState(desertQuotes[0]!);
 
   useEffect(() => {
@@ -112,11 +126,20 @@ function Home() {
   }, []);
 
   return (
-    <main className={`${desertMain} relative`}>
+    <main className={`${desertMain} relative [--home-aside-width:max(25%,15rem)]`}>
       <DesertPageIntro
+        panelRef={setPanel}
+        editing={playground}
         title="sideDesert"
         description="A quiet corner on the internet. Notes, ideas, code and curiosity from the side of the desert."
-        landscape={<Landscape studioShortcut />}
+        landscape={
+          <div className="relative h-full overflow-hidden">
+            {playground && panel ? (
+              <Suspense fallback={<Landscape />}><StudioEditor panel={panel} /></Suspense>
+            ) : <Landscape studioShortcut />}
+            {!playground && <WalkScenery page="home" />}
+          </div>
+        }
       >
         <blockquote className="mt-3.5 italic">
           “Wide horizons, deeper thoughts.”
@@ -128,7 +151,7 @@ function Home() {
         <button
           type="button"
           onClick={() => setDesertQuote(pickDesertQuote())}
-          className={`${desertAside} flex w-full max-w-64 cursor-pointer items-start justify-start pt-2 pb-5 text-left min-[56rem]:max-w-none min-[56rem]:self-stretch min-[56rem]:pt-[1.625rem]`}
+          className={`${playground ? "min-[56rem]:invisible" : ""} ${desertAside} flex w-full max-w-64 cursor-pointer items-start justify-start pt-2 pb-5 text-left min-[56rem]:max-w-none min-[56rem]:self-stretch min-[56rem]:pt-[1.625rem]`}
           aria-label="Show another desert quote"
         >
           <span className="block min-[56rem]:max-w-[20ch]">{desertQuote}</span>

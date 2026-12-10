@@ -1,5 +1,5 @@
 export const desertRow =
-	"min-[56rem]:grid min-[56rem]:grid-cols-[minmax(0,1fr)_max(25%,14rem)] min-[56rem]:items-stretch";
+	"min-[56rem]:grid min-[56rem]:grid-cols-[minmax(0,1fr)_var(--home-aside-width)] min-[56rem]:items-stretch";
 
 export const desertAside =
 	"min-[56rem]:border-l min-[56rem]:border-[var(--rule)] min-[56rem]:pl-[clamp(1rem,2.25vw,2.5rem)]";

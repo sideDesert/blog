@@ -65,3 +65,19 @@
 		transform: translate(var(--flight-x), var(--flight-y));
 	}
 }
+
+.tower-signal {
+	animation: tower-signal 5s ease-out infinite;
+}
+
+@keyframes tower-signal {
+	0% {
+		opacity: 0.58;
+		scale: 0.35;
+	}
+	27%,
+	100% {
+		opacity: 0;
+		scale: 1.65;
+	}
+}

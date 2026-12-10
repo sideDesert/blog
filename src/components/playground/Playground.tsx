@@ -1,4 +1,5 @@
-import { type Dispatch, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { type Dispatch, useEffect, useRef, useState } from "react";
 import {
 	CircleControls,
 	DEFAULT_CIRCLES,
@@ -339,6 +340,10 @@ export default function Playground({
 	className?: string;
 }) {
 	const [tab, setTab] = useState<PlaygroundTab>("landscape");
+	const firstTab = useRef<HTMLButtonElement>(null);
+	useEffect(() => {
+		firstTab.current?.focus({ preventScroll: true });
+	}, []);
 	const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
 		"idle",
 	);
@@ -359,11 +364,12 @@ export default function Playground({
 		>
 			<nav
 				aria-label="Playground sections"
-				className="flex shrink-0 flex-wrap gap-2 pb-3"
+				className="flex shrink-0 flex-wrap items-center gap-1 pb-2 [&>button]:px-1.5"
 			>
 				{TABS.map((item) => (
 					<button
 						key={item.key}
+						ref={item.key === "landscape" ? firstTab : undefined}
 						className={`${controlButtonClass} aria-pressed:border-foreground`}
 						type="button"
 						aria-pressed={tab === item.key}
@@ -372,9 +378,23 @@ export default function Playground({
 						{item.label}
 					</button>
 				))}
+				<Link
+					to="/"
+					search={{}}
+					resetScroll={false}
+					aria-label="Close playground"
+					title="Close playground"
+					className="ml-auto grid size-6 place-items-center text-base"
+				>
+					×
+				</Link>
 			</nav>
 
-			<div className="min-h-0 flex-1 overflow-y-auto pb-2 [&>section+section]:mt-4">
+			<div
+				key={tab}
+				data-controls-scroll
+				className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 [scrollbar-width:thin] [&_header]:flex-col [&_header]:items-start [&_header]:gap-1 [&>section+section]:mt-4"
+			>
 				{tab === "landscape" && (
 					<LandscapeTools state={terrainState} dispatch={terrainDispatch} />
 				)}
