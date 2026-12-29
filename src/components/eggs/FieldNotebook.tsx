@@ -138,10 +138,14 @@ export function FieldNotebook({
 					</g>
 				</svg>
 			</button>
+			{/* biome-ignore lint/a11y/useKeyWithClickEvents: Native modal dialogs already handle Escape. */}
 			<dialog
 				ref={dialog}
 				aria-label="Field notebook"
 				className="field-notebook-dialog"
+				onClick={(event) => {
+					if (event.target === event.currentTarget) event.currentTarget.close();
+				}}
 			>
 				<div className="aged-paper field-note-paper">
 					<form method="dialog">

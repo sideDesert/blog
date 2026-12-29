@@ -7,6 +7,7 @@ import {
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { WalkScenery } from "#/components/eggs/DesertWalk";
+import { DesertEntrance } from "#/components/eggs/DesertEntrance";
 import Landscape from "#/components/ascii-art/Landscape";
 import { DesertPageIntro } from "#/components/ui/DesertPageIntro";
 import { posts } from "virtual:posts";
@@ -127,6 +128,7 @@ function Home() {
 
   return (
     <main className={`${desertMain} relative [--home-aside-width:max(25%,15rem)]`}>
+      {!playground && <DesertEntrance />}
       <DesertPageIntro
         panelRef={setPanel}
         editing={playground}

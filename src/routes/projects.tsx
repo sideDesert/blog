@@ -62,6 +62,7 @@ const projects = [
 	},
 	{
 		name: "Shiba Browser",
+		website: "https://shibabrowser.xyz",
 		artwork: ShibaViewers,
 		description:
 			"A prototype for streaming a shared browser’s video and audio to multiple viewers.",
@@ -221,7 +222,13 @@ function ProjectDeck() {
 								{index + 1} / {count}
 							</span>
 							<h2 className="project-title type-section">
-								{project.name}
+								{project.website ? (
+									<a href={project.website} className="underline underline-offset-4">
+										{project.name}
+									</a>
+								) : (
+									project.name
+								)}
 							</h2>
 							<div className="project-summary">
 								<p className="project-description md:max-w-[48ch]">

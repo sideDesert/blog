@@ -1,3 +1,4 @@
+import { ClientOnly } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useAppearance } from "#/lib/appearance";
 import { readStudioSave } from "#/lib/studioStorage";
@@ -73,7 +74,9 @@ export default function Landscape({
 				{renderTerrain ? (
 					renderTerrain(colorEnabled)
 				) : (
-					<PublishedTerrain color={colorEnabled} survey={studioShortcut} />
+					<ClientOnly>
+						<PublishedTerrain color={colorEnabled} survey={studioShortcut} />
+					</ClientOnly>
 				)}
 			</div>
 			<Ground color={colorEnabled} studioShortcut={studioShortcut} />

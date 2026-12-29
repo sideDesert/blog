@@ -1,0 +1,143 @@
+.desert-entrance {
+	position: fixed;
+	inset: 0;
+	z-index: 29;
+	display: grid;
+	place-items: center;
+}
+.desert-entrance::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--background);
+}
+.entrance-track {
+	position: absolute;
+	top: 48%;
+	width: min(340px, 84vw);
+}
+.entrance-track::before {
+	content: "";
+	position: absolute;
+	top: 31px;
+	width: 100%;
+	height: 28px;
+	background:
+		radial-gradient(circle, currentColor 0.7px, transparent 0.9px) 0 0 / 5px 7px,
+		radial-gradient(circle, currentColor 0.6px, transparent 0.9px) 0 0 / 7px 5px;
+	mask: radial-gradient(ellipse 50% 60% at 50% 25%, black, transparent);
+	opacity: 0.65;
+}
+.entrance-roll {
+	position: absolute;
+	width: 58px;
+	left: 50%;
+	top: 13px;
+	translate: -50% -50%;
+}
+.entrance-roll img {
+	width: 100%;
+	filter: grayscale(1) brightness(0.45);
+}
+.dark .entrance-roll img {
+	filter: grayscale(1) brightness(1.05);
+}
+.desert-entrance a {
+	position: absolute;
+	bottom: 8vh;
+	font-size: 0.8rem;
+	animation: entrance-skip 10s step-end both;
+}
+@keyframes entrance-skip {
+	from {
+		visibility: hidden;
+	}
+	to {
+		visibility: visible;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.entrance-roll {
+		animation: drift 2s linear infinite;
+	}
+	.entrance-roll img {
+		animation: tumble 2s linear infinite;
+	}
+}
+@keyframes drift {
+	0% {
+		transform: translateX(max(-142px, -35vw));
+		opacity: 0;
+	}
+	12%,
+	88% {
+		opacity: 1;
+	}
+	100% {
+		transform: translateX(min(142px, 35vw));
+		opacity: 0;
+	}
+}
+@keyframes tumble {
+	0% {
+		transform: translateY(0) rotate(0);
+	}
+	12% {
+		transform: translateY(-18px) rotate(78deg);
+	}
+	25% {
+		transform: translateY(0) rotate(162deg);
+	}
+	34% {
+		transform: translateY(-10px) rotate(220deg);
+	}
+	43% {
+		transform: translateY(0) rotate(279deg);
+	}
+	61% {
+		transform: translateY(-26px) rotate(396deg);
+	}
+	79% {
+		transform: translateY(0) rotate(512deg);
+	}
+	89% {
+		transform: translateY(-8px) rotate(577deg);
+	}
+	100% {
+		transform: translateY(0) rotate(648deg);
+	}
+}
+.desert-entrance[data-landing] {
+	pointer-events: none;
+}
+.desert-entrance[data-landing]::before {
+	animation: entrance-out 280ms 170ms ease-out forwards;
+}
+.desert-entrance[data-landing] .entrance-track::before {
+	animation: entrance-out 160ms ease-out forwards;
+}
+
+.desert-entrance[data-landing] a {
+	display: none;
+}
+@keyframes entrance-out {
+	to {
+		opacity: 0;
+	}
+}
+body:has(#latest-posts:target) .desert-entrance {
+	display: none;
+}
+@media (scripting: none) {
+	.desert-entrance {
+		display: none;
+	}
+}
+
+@media (scripting: enabled) {
+	html:has(.desert-entrance:not([data-landing])):not(
+			:has(#latest-posts:target)
+		) {
+		overflow: hidden;
+	}
+}
