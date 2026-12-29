@@ -3,6 +3,23 @@ import { useEffect, useRef, useState } from "react";
 import weed from "#/assets/eggs/tumbleweed.webp";
 import "./desert-entrance.css";
 
+function sandPath() {
+	let seed = 231;
+	const random = () => {
+		seed = (seed * 16807) % 2147483647;
+		return seed / 2147483647;
+	};
+	let path = "";
+	for (let i = 0; i < 720; i++) {
+		const x = (random() + random() - 1) * 166;
+		const y = 15 + Math.sin(x / 31) * 1.4 + random() ** 4 * 15;
+		path += `M${(170 + x).toFixed(1)} ${y.toFixed(1)}h1`;
+	}
+	return path;
+}
+
+const sand = sandPath();
+
 const frame = () =>
 	new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -101,6 +118,9 @@ export function DesertEntrance() {
 			aria-label="Loading desert"
 		>
 			<div className="entrance-track">
+				<svg className="entrance-sand" viewBox="0 0 340 48" aria-hidden="true">
+					<path stroke="currentColor" opacity="0.58" d={sand} />
+				</svg>
 				<div className="entrance-roll">
 					<img src={weed} fetchPriority="high" alt="" />
 				</div>
