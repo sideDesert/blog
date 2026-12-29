@@ -71,7 +71,7 @@
 	}
 	100% {
 		transform: translateX(min(142px, 35vw));
-		opacity: 0;
+		opacity: var(--landing-opacity, 0);
 	}
 }
 @keyframes tumble {

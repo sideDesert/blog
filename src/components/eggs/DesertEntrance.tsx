@@ -88,15 +88,31 @@ export function DesertEntrance() {
 				setVisible(false);
 				return;
 			}
-			for (const animation of actor.parentElement.getAnimations({
-				subtree: true,
-			}))
-				animation.pause();
-			actor.parentElement.animate([{ opacity: 1 }], {
-				duration: 100,
-				fill: "forwards",
-			});
-			const start = actor.parentElement.getBoundingClientRect();
+			// End both CSS animations on the same ground contact, even on a cache hit.
+			const roll = actor.parentElement;
+			const animations = roll.getAnimations({ subtree: true });
+			const turn =
+				animations[0]?.effect?.getComputedTiming().currentIteration ?? 0;
+			roll.style.setProperty("--landing-opacity", "1");
+			for (const animation of animations) {
+				animation.effect?.updateTiming({
+					iterations: turn + 1,
+					fill: "forwards",
+				});
+			}
+			await Promise.allSettled(
+				animations.map((animation) => animation.finished),
+			);
+			if (cancelled) return;
+			if (
+				!actor.offsetWidth ||
+				!target.isConnected ||
+				matchMedia("(prefers-reduced-motion: reduce)").matches
+			) {
+				setVisible(false);
+				return;
+			}
+			const start = roll.getBoundingClientRect();
 			const pose = new DOMMatrix(getComputedStyle(actor).transform);
 			const angle = (Math.atan2(pose.b, pose.a) * 180) / Math.PI;
 			const end = target.getBoundingClientRect();
