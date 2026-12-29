@@ -221,15 +221,7 @@ function ProjectDeck() {
 							>
 								{index + 1} / {count}
 							</span>
-							<h2 className="project-title type-section">
-								{project.website ? (
-									<a href={project.website} className="underline underline-offset-4">
-										{project.name}
-									</a>
-								) : (
-									project.name
-								)}
-							</h2>
+							<h2 className="project-title type-section">{project.name}</h2>
 							<div className="project-summary">
 								<p className="project-description md:max-w-[48ch]">
 									{project.description}
@@ -239,18 +231,36 @@ function ProjectDeck() {
 								</p>
 							</div>
 							{project.source && (
-								<a
-									className="project-source type-meta w-fit whitespace-nowrap underline underline-offset-4 md:col-start-4"
-									href={project.source}
-									aria-label={`View ${project.name} source`}
-								>
-									View source{" "}
-									<ArrowUpRight
-										className="md:hidden"
-										size={13}
-										aria-hidden="true"
-									/>
-								</a>
+								<div className="flex items-center gap-4 md:col-start-4">
+									{project.website && (
+										<a
+											className="project-source type-meta underline underline-offset-4"
+											href={project.website}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label={`Open ${project.name} in a new tab`}
+										>
+											Open
+											<ArrowUpRight
+												className="md:hidden"
+												size={13}
+												aria-hidden="true"
+											/>
+										</a>
+									)}
+									<a
+										className="project-source type-meta whitespace-nowrap underline underline-offset-4"
+										href={project.source}
+										aria-label={`View ${project.name} source`}
+									>
+										View source{" "}
+										<ArrowUpRight
+											className="md:hidden"
+											size={13}
+											aria-hidden="true"
+										/>
+									</a>
+								</div>
 							)}
 						</article>
 					</li>

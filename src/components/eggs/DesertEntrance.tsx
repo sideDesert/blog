@@ -1,4 +1,4 @@
-import { useHydrated } from "@tanstack/react-router";
+import { useHydrated, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import weed from "#/assets/eggs/tumbleweed.webp";
 import "./desert-entrance.css";
@@ -23,28 +23,49 @@ const sand = sandPath();
 const frame = () =>
 	new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-async function sceneReady() {
-	// Window load includes the CSS masks used for grass and paper grain.
-	if (document.readyState !== "complete") {
-		await new Promise<void>((resolve) =>
-			window.addEventListener("load", () => resolve(), { once: true }),
-		);
-	}
-	// The terrain mounts on hydration. ResizeObserver paints sky and ground after layout.
-	await frame();
-	await frame();
+const pages = ["/posts", "/projects", "/about"] as const;
+const artwork = import.meta.glob<string>(
+	[
+		"/src/assets/{eggs,notebook,projects,puppets}/*.webp",
+		"/src/assets/print/*.png",
+		"/src/components/ascii-art/grass/*.svg",
+	],
+	{ eager: true, query: "?url", import: "default" },
+);
+
+async function sceneReady(router: ReturnType<typeof useRouter>) {
+	const base = import.meta.env.BASE_URL;
+	const images = [
+		...Object.values(artwork),
+		...["favicon.png", "favicon-dark.png"].map(
+			(name) => `${base + name}?v=cactus`,
+		),
+	];
+	// Warm both TanStack's client routes and the static documents used by direct links.
 	await Promise.allSettled([
-		document.fonts.ready,
-		...Array.from(
-			document.querySelectorAll<HTMLImageElement>("main img"),
-			(image) => image.decode(),
+		...pages.map((to) => router.preloadRoute({ to })),
+		...pages.map(async (path) => {
+			const response = await fetch(`${base + path.slice(1)}/`);
+			await response.arrayBuffer();
+		}),
+		...images.map((src) => {
+			const image = new Image();
+			image.src = src;
+			return image.decode();
+		}),
+		...[400, 600, 700].map((weight) =>
+			document.fonts.load(`${weight} 14px "IBM Plex Mono"`),
 		),
 	]);
+	await document.fonts.ready;
+	// ResizeObserver paints sky and ground after layout.
+	await frame();
 	await frame();
 }
 
 export function DesertEntrance() {
 	const hydrated = useHydrated();
+	const router = useRouter();
 	const [visible, setVisible] = useState(!hydrated);
 	const entrance = useRef<HTMLElement>(null);
 
@@ -54,7 +75,7 @@ export function DesertEntrance() {
 		let cancelled = false;
 		let target: HTMLImageElement | null = null;
 		async function land(overlay: HTMLElement) {
-			await sceneReady();
+			await sceneReady(router);
 			if (cancelled) return;
 			target = document.querySelector<HTMLImageElement>(".walk-weed img");
 			const actor = overlay.querySelector("img");
@@ -108,7 +129,7 @@ export function DesertEntrance() {
 			cancelled = true;
 			if (target) target.style.visibility = "";
 		};
-	}, [hydrated, visible]);
+	}, [hydrated, visible, router]);
 
 	if (!visible) return null;
 	return (

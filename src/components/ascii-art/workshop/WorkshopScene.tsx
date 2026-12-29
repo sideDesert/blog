@@ -1,5 +1,6 @@
-import { useAppearance } from "#/lib/appearance";
+import { useHydrated } from "@tanstack/react-router";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useAppearance } from "#/lib/appearance";
 import { afterDesertPaint } from "../afterDesertPaint";
 import { DesertCelestial } from "../DesertCelestial";
 import DesertTexture from "../DesertTexture";
@@ -7,6 +8,8 @@ import { NightStars } from "../NightStars";
 import { TerrainArtwork } from "../terrain/Canvas";
 import { createRidgeArtwork, terrainBand } from "../terrain/geometry";
 import { useDesertMotion } from "../useDesertMotion";
+import { AnsweringBeacon } from "./AnsweringBeacon";
+import { DustGlyphs, settleDust, stirDust } from "./DustGlyphs";
 import {
 	type DitherPaint,
 	readDesertInks,
@@ -14,13 +17,11 @@ import {
 	workshopHeight,
 	workshopWidth,
 } from "./ditherCanvas";
-import { AnsweringBeacon } from "./AnsweringBeacon";
-import { DustGlyphs, settleDust, stirDust } from "./DustGlyphs";
 import { createPatch, paintWorkshop } from "./paintScene";
-import type { CanvasLayer } from "./sceneLayer";
 import { SceneClouds, ScenePlants } from "./SceneScenery";
-import type { Scene } from "./scenes";
 import { ShootingStar } from "./ShootingStar";
+import type { CanvasLayer } from "./sceneLayer";
+import type { Scene } from "./scenes";
 import "./workshop-motion.css";
 
 const lampFlicker = [0.28, 0.82, 0.48, 1, 0.72, 1];
@@ -53,9 +54,10 @@ export function WorkshopScene({
 		[scene, hidden, isolated],
 	);
 	const ridge = visibleLayers.find((layer) => layer.kind === "ridge")?.ridge;
+	const hydrated = useHydrated();
 	const publicTerrain = useMemo(
-		() => ridge && createRidgeArtwork(ridge),
-		[ridge],
+		() => hydrated && ridge && createRidgeArtwork(ridge),
+		[hydrated, ridge],
 	);
 	const clouds = useMemo(
 		() => visibleLayers.filter((layer) => layer.kind === "cloud"),
