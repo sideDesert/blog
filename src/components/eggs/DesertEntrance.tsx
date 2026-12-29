@@ -73,11 +73,10 @@ export function DesertEntrance() {
 		const layer = entrance.current;
 		if (!visible || !layer || !hydrated) return;
 		let cancelled = false;
-		let target: HTMLImageElement | null = null;
 		async function land(overlay: HTMLElement) {
 			await sceneReady(router);
 			if (cancelled) return;
-			target = document.querySelector<HTMLImageElement>(".walk-weed img");
+			const target = document.querySelector<HTMLImageElement>(".walk-weed img");
 			const actor = overlay.querySelector("img");
 			if (
 				!actor?.parentElement ||
@@ -88,15 +87,16 @@ export function DesertEntrance() {
 				setVisible(false);
 				return;
 			}
-			// End both CSS animations on the same ground contact, even on a cache hit.
+			// The loop fades at both edges. Hand off at the next opaque center crossing.
 			const roll = actor.parentElement;
 			const animations = roll.getAnimations({ subtree: true });
-			const turn =
-				animations[0]?.effect?.getComputedTiming().currentIteration ?? 0;
-			roll.style.setProperty("--landing-opacity", "1");
+			const timing = animations[0]?.effect?.getComputedTiming();
+			const center =
+				(timing?.currentIteration ?? 0) +
+				((timing?.progress ?? 0) < 0.5 ? 0.5 : 1.5);
 			for (const animation of animations) {
 				animation.effect?.updateTiming({
-					iterations: turn + 1,
+					iterations: center,
 					fill: "forwards",
 				});
 			}
@@ -119,16 +119,22 @@ export function DesertEntrance() {
 			const x = end.left + end.width / 2 - start.left - start.width / 2;
 			const y = end.top + end.height / 2 - start.top - start.height / 2;
 			const scale = end.width / actor.offsetWidth;
-			target.style.visibility = "hidden";
 			overlay.dataset.landing = "";
+			const colored = target.closest('[data-colored="true"]');
 			const hop = actor.animate(
 				[
-					{ transform: `translate(0, ${pose.f}px) rotate(${angle}deg)` },
+					{
+						transform: `translate(0, ${pose.f}px) rotate(${angle}deg)`,
+						filter: `${getComputedStyle(actor).filter} saturate(1) contrast(1)`,
+					},
 					{
 						transform: `translate(${x / 2}px, ${y / 2 - 48}px) rotate(${angle / 2 + 180}deg) scale(${(1 + scale) / 2})`,
 					},
 					{
 						transform: `translate(${x}px, ${y}px) rotate(360deg) scale(${scale})`,
+						filter: colored
+							? `grayscale(0) brightness(1) ${getComputedStyle(target).filter}`
+							: `${getComputedStyle(target).filter} saturate(1) contrast(1)`,
 					},
 				],
 				{
@@ -143,7 +149,6 @@ export function DesertEntrance() {
 		void land(layer);
 		return () => {
 			cancelled = true;
-			if (target) target.style.visibility = "";
 		};
 	}, [hydrated, visible, router]);
 
